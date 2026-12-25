@@ -1,0 +1,5 @@
+- insert:
+    - id: dsh-pw-workspace
+      name: '@local/dsh-pw-workspace'
+      config:
+        root: 'C:\Users\Admin\IdeaProjects'

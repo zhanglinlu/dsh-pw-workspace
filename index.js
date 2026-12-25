@@ -1,0 +1,370 @@
+/**
+ * Host half of @local/dsh-pw-workspace.
+ *
+ * Routes (same-origin, under the DSH web server):
+ *   GET  /dsh-pw-workspace/api/state    -> pw repos, groups, and DSH workspaces
+ *   POST /dsh-pw-workspace/api/create   -> start a pw add job
+ *   GET  /dsh-pw-workspace/api/job?id=  -> poll that job
+ *   POST /dsh-pw-workspace/api/register -> register an existing pw group as a DSH workspace
+ *
+ * Creating worktrees goes through the user's .worktrees/pw.mjs CLI, so the
+ * visual flow shares pw's validation, branch rules, and cleanup semantics.
+ */
+import fs from "node:fs";
+import path from "node:path";
+import {
+  DEFAULT_ROOT,
+  buildCreateArgs,
+  collectState,
+  discoverRepos,
+  execResult,
+  parsePwAddSummary,
+  pathKey,
+  pwPaths,
+  readPwConfig,
+  validateCreateRequest,
+  worktreeBaseOf,
+} from "./lib/pw.js";
+
+export const inject = ["webServer", "workspaceRegistry"];
+
+const API = "/dsh-pw-workspace/api";
+const MAX_BODY_BYTES = 64 * 1024;
+const MAX_LOG_CHARS = 24_000;
+const ADD_TIMEOUT_MS = 10 * 60 * 1000;
+const JOB_RETENTION_MS = 30 * 60 * 1000;
+
+class HttpError extends Error {
+  constructor(status, message) {
+    super(message);
+    this.status = status;
+  }
+}
+
+function sendJson(res, status, value) {
+  if (res.headersSent) return;
+  res.writeHead(status, {
+    "content-type": "application/json; charset=utf-8",
+    "cache-control": "no-store",
+  });
+  res.end(JSON.stringify(value));
+}
+
+async function respond(res, produce) {
+  try {
+    sendJson(res, 200, await produce());
+  } catch (error) {
+    const status = error instanceof HttpError ? error.status : 500;
+    sendJson(res, status, { error: error instanceof Error ? error.message : String(error) });
+  }
+}
+
+/** Read a bounded JSON request body. */
+async function readJsonBody(req) {
+  const chunks = [];
+  let size = 0;
+  for await (const chunk of req) {
+    size += chunk.length;
+    if (size > MAX_BODY_BYTES) throw new HttpError(413, "请求体过大");
+    chunks.push(chunk);
+  }
+  if (chunks.length === 0) throw new HttpError(400, "缺少请求体");
+  try {
+    return JSON.parse(Buffer.concat(chunks).toString("utf8"));
+  } catch {
+    throw new HttpError(400, "请求体不是合法 JSON");
+  }
+}
+
+function methodOf(req) {
+  return String(req.method ?? "GET").toUpperCase();
+}
+
+function tail(value, limit) {
+  const text = String(value ?? "");
+  return text.length > limit ? `…${text.slice(text.length - limit)}` : text;
+}
+
+function firstLine(text, fallback) {
+  const line = String(text ?? "")
+    .split(/\r?\n/)
+    .map((value) => value.trim())
+    .filter(Boolean)[0];
+  return line ?? fallback;
+}
+
+/**
+ * @param ctx - Cordis host context with webServer and workspaceRegistry.
+ * @param config - the row config: { root?: string }.
+ */
+export function apply(ctx, config) {
+  const configuredRoot = typeof config?.root === "string" ? config.root.trim() : "";
+  const root = path.resolve(configuredRoot === "" ? DEFAULT_ROOT : configuredRoot);
+  const script = pwPaths(root).script;
+
+  /** @type {Map<string, any>} */
+  const jobs = new Map();
+  let jobSeq = 0;
+  let activeJobId = null;
+  let createStartInFlight = false;
+
+  const snap = (job) => ({
+    id: job.id,
+    state: job.state,
+    phase: job.phase,
+    logs: job.logs,
+    error: job.error,
+    result: job.result,
+    startedAt: job.startedAt,
+    finishedAt: job.finishedAt,
+    plan: job.plan,
+  });
+
+  function appendLog(job, text) {
+    if (!text) return;
+    job.logs = tail(`${job.logs}${job.logs && !job.logs.endsWith("\n") ? "\n" : ""}${text}`, MAX_LOG_CHARS);
+  }
+
+  function pruneJobs() {
+    const cutoff = Date.now() - JOB_RETENTION_MS;
+    for (const [id, job] of jobs) {
+      if (job.state !== "running" && job.startedAt < cutoff) jobs.delete(id);
+    }
+  }
+
+  function nodeExecutable() {
+    const candidate = process.env.DSH_NODE_EXECUTABLE;
+    if (typeof candidate === "string" && candidate !== "" && fs.existsSync(candidate)) return candidate;
+    return process.execPath;
+  }
+
+  /** Run pw.mjs with the Electron/Node executable that hosts DSH. */
+  function runPw(args, timeoutMs) {
+    return execResult(nodeExecutable(), [script, ...args], {
+      cwd: root,
+      env: { ...process.env, ELECTRON_RUN_AS_NODE: "1" },
+      timeoutMs,
+      maxBuffer: 4 * 1024 * 1024,
+    });
+  }
+
+  function failureText(result) {
+    const text = `${result.stderr ?? ""}\n${result.stdout ?? ""}`.trim();
+    if (text !== "") return firstLine(text.replace(/^错误[:：]\s*/, ""), `pw 退出码 ${result.code}`);
+    return result.timedOut ? "pw 执行超时" : `pw 退出码 ${result.code}`;
+  }
+
+  function failJob(job, message, extra = {}) {
+    job.state = "error";
+    job.error = message;
+    job.result = job.result ?? extra.result ?? null;
+    job.finishedAt = Date.now();
+  }
+
+  async function runCreateJob(job, prepared) {
+    try {
+      const dry = await runPw([...prepared.args, "--dry-run"], 120_000);
+      appendLog(job, dry.stdout);
+      appendLog(job, dry.stderr);
+      if (dry.timedOut) {
+        failJob(job, "创建前校验超时");
+        return;
+      }
+      if (dry.code !== 0) {
+        failJob(job, `创建前校验未通过：${failureText(dry)}`);
+        return;
+      }
+
+      job.phase = "create";
+      const add = await runPw(prepared.args, ADD_TIMEOUT_MS);
+      appendLog(job, add.stdout);
+      appendLog(job, add.stderr);
+      if (add.timedOut) {
+        failJob(
+          job,
+          `pw add 超时；请检查组目录 ${prepared.groupPath} 与 pw list 的状态。旧的 git 子进程可能仍在运行，请稍后再试。`,
+        );
+        return;
+      }
+      if (add.code !== 0) {
+        failJob(job, `pw add 失败：${failureText(add)}`);
+        return;
+      }
+
+      const summary = parsePwAddSummary(add.stdout);
+      if (summary === null || summary.total !== prepared.repos.length || summary.completed !== summary.total) {
+        const detail = summary === null ? "未找到完成统计" : `完成 ${summary.completed}/${summary.total}`;
+        failJob(
+          job,
+          `部分或未确认创建成功（${detail}）；可用 pw remove ${prepared.name} 清理后重试`,
+          { result: { name: prepared.name, path: prepared.groupPath, repos: prepared.repos } },
+        );
+        return;
+      }
+
+      job.phase = "workspace";
+      const alreadyRegistered = ctx.workspaceRegistry
+        .list()
+        .some((workspace) => pathKey(workspace.path) === pathKey(prepared.groupPath));
+      let workspace;
+      try {
+        const entity = await ctx.workspaceRegistry.create(prepared.groupPath, prepared.name);
+        workspace = { workspaceId: String(entity.id), title: entity.title };
+      } catch (error) {
+        failJob(
+          job,
+          `worktree 已创建，但登记 DSH 工作区失败：${error instanceof Error ? error.message : String(error)}。` +
+            `可稍后在列表中对该组点击「登记为 DSH 工作区」重试。`,
+          { result: { name: prepared.name, path: prepared.groupPath, repos: prepared.repos } },
+        );
+        return;
+      }
+
+      job.result = {
+        name: prepared.name,
+        path: prepared.groupPath,
+        repos: prepared.repos,
+        branchByRepo: prepared.branchByRepo,
+        workspace: { ...workspace, created: !alreadyRegistered },
+      };
+      job.phase = "done";
+      job.state = "done";
+      job.finishedAt = Date.now();
+    } catch (error) {
+      failJob(job, error instanceof Error ? error.message : String(error));
+    } finally {
+      if (activeJobId === job.id) activeJobId = null;
+    }
+  }
+
+  async function startCreate(body) {
+    pruneJobs();
+    if (createStartInFlight) {
+      throw new HttpError(409, "已有创建任务正在进行，请等待其完成");
+    }
+    if (activeJobId !== null) {
+      const active = jobs.get(activeJobId);
+      if (active !== undefined && active.state === "running") {
+        throw new HttpError(409, "已有创建任务正在进行，请等待其完成");
+      }
+      activeJobId = null;
+    }
+
+    // Set this before the first await so two near-simultaneous POSTs cannot
+    // both pass the check while config/repository discovery is in flight.
+    createStartInFlight = true;
+    try {
+      const configValue = await readPwConfig(root);
+      const knownRepos = discoverRepos(root);
+      const request = validateCreateRequest(body, knownRepos);
+      if (!fs.existsSync(script)) {
+        throw new HttpError(500, `找不到 pw 入口：${script}`);
+      }
+
+      const prepared = {
+        ...request,
+        args: buildCreateArgs(request),
+        groupPath: path.join(worktreeBaseOf(root, configValue), request.name),
+        worktreeBase: worktreeBaseOf(root, configValue),
+      };
+
+      const job = {
+        id: `pw-${Date.now()}-${++jobSeq}`,
+        state: "running",
+        phase: "check",
+        logs: "",
+        error: null,
+        result: null,
+        startedAt: Date.now(),
+        finishedAt: null,
+        plan: { name: request.name, repos: request.repos, branchByRepo: request.branchByRepo },
+      };
+      jobs.set(job.id, job);
+      activeJobId = job.id;
+      void runCreateJob(job, prepared);
+      return job;
+    } finally {
+      createStartInFlight = false;
+    }
+  }
+
+  async function registerExisting(body) {
+    const name = typeof body?.name === "string" ? body.name.trim() : "";
+    if (name === "") throw new HttpError(400, "缺少组名");
+    const configValue = await readPwConfig(root);
+    const state = await collectState(root, configValue, ctx.workspaceRegistry);
+    const group = state.groups.find((value) => value.name === name);
+    if (group === undefined) throw new HttpError(404, `未找到 pw 工作区组：${name}`);
+    if (group.items.some((item) => item.incomplete === true)) {
+      throw new HttpError(
+        409,
+        `pw 组 ${name} 的 worktree 初始化未完成；请先执行 pw remove ${name} 清理后重建。`,
+      );
+    }
+    if (group.workspace !== null) {
+      return { workspace: group.workspace, created: false };
+    }
+    const entity = await ctx.workspaceRegistry.create(group.path, group.name);
+    return {
+      workspace: { workspaceId: String(entity.id), title: entity.title, sessionCount: entity.sessionIds.length },
+      created: true,
+    };
+  }
+
+  const routes = [
+    ctx.webServer.register({
+      kind: "exact",
+      path: `${API}/state`,
+      handler: (req, res) => {
+        if (methodOf(req) !== "GET") return sendJson(res, 405, { error: "只支持 GET" });
+        return respond(res, async () => {
+          const configValue = await readPwConfig(root);
+          const state = await collectState(root, configValue, ctx.workspaceRegistry);
+          const active = activeJobId === null ? undefined : jobs.get(activeJobId);
+          return { ...state, activeJob: active === undefined ? null : snap(active) };
+        });
+      },
+    }),
+    ctx.webServer.register({
+      kind: "exact",
+      path: `${API}/create`,
+      handler: (req, res) => {
+        if (methodOf(req) !== "POST") return sendJson(res, 405, { error: "只支持 POST" });
+        return respond(res, async () => {
+          const job = await startCreate(await readJsonBody(req));
+          res.writeHead(202, {
+            "content-type": "application/json; charset=utf-8",
+            "cache-control": "no-store",
+          });
+          res.end(JSON.stringify(snap(job)));
+          return undefined;
+        });
+      },
+    }),
+    ctx.webServer.register({
+      kind: "exact",
+      path: `${API}/job`,
+      handler: (req, res) => {
+        if (methodOf(req) !== "GET") return sendJson(res, 405, { error: "只支持 GET" });
+        const url = new URL(req.url ?? "/", "http://localhost");
+        const job = jobs.get(url.searchParams.get("id") ?? "");
+        if (job === undefined) return sendJson(res, 404, { error: "任务不存在或已过期" });
+        return sendJson(res, 200, snap(job));
+      },
+    }),
+    ctx.webServer.register({
+      kind: "exact",
+      path: `${API}/register`,
+      handler: (req, res) => {
+        if (methodOf(req) !== "POST") return sendJson(res, 405, { error: "只支持 POST" });
+        return respond(res, async () => registerExisting(await readJsonBody(req)));
+      },
+    }),
+  ];
+
+  return ctx.effect(() => () => {
+    for (const dispose of routes) dispose();
+    activeJobId = null;
+    jobs.clear();
+  }, "dsh-pw-workspace: web routes");
+}

@@ -1,0 +1,53 @@
+/** Same-origin Host calls for @local/dsh-pw-workspace. */
+const BASE = "/dsh-pw-workspace/api";
+
+async function call(path, init) {
+  let response;
+  try {
+    response = await fetch(`${BASE}${path}`, init);
+  } catch (error) {
+    throw new Error(`无法连接 DSH Host：${error instanceof Error ? error.message : String(error)}`);
+  }
+  const text = await response.text();
+  let data = null;
+  try {
+    data = text === "" ? null : JSON.parse(text);
+  } catch {
+    data = null;
+  }
+  if (!response.ok) {
+    const error = new Error(data?.error ?? `HTTP ${response.status}`);
+    error.status = response.status;
+    throw error;
+  }
+  if (data !== null && typeof data.error === "string") throw new Error(data.error);
+  return data;
+}
+
+/** Current repos, pw groups, and DSH workspaces. */
+export function getState() {
+  return call("/state");
+}
+
+/** Start a pw add job; resolves with the initial job snapshot. */
+export function createJob(payload) {
+  return call("/create", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify(payload),
+  });
+}
+
+/** Poll one create job. */
+export function getJob(id) {
+  return call(`/job?id=${encodeURIComponent(id)}`);
+}
+
+/** Register an already existing pw group directory as a DSH workspace. */
+export function registerGroup(name) {
+  return call("/register", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ name }),
+  });
+}

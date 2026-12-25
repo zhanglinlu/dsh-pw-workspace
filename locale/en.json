@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "pw workspaces",
+    "description": "Visual pw worktree groups: pick repositories, choose a shared or per-repo target branch and source branch, create the worktrees, and register the group folder as a DSH workspace. Lists the current pw groups and opens a workspace for a new session."
+  }
+}
