@@ -5,6 +5,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import {
+  BUNDLED_PW_SCRIPT,
   buildCreateArgs,
   collectState,
   parsePwAddSummary,
@@ -150,6 +151,18 @@ test("parsePwAddSummary reads pw's final completion count", () => {
     total: 2,
   });
   assert.equal(parsePwAddSummary("没有完成行"), null);
+});
+
+test("the bundled pw CLI accepts --root for a repository root outside its package", (t) => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "dsh-pw-cli-"));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 }));
+  initRepo(path.join(root, "alpha"));
+  const output = execFileSync(process.execPath, [BUNDLED_PW_SCRIPT, "--root", root, "repos"], {
+    cwd: process.cwd(),
+    encoding: "utf8",
+  });
+  assert.match(output, /发现 1 个 git 仓库/u);
+  assert.match(output, /alpha/u);
 });
 
 test("collectState scans repos, worktrees and links a matching DSH workspace", async (t) => {

@@ -1,5 +1,5 @@
 /**
- * Host half of @local/dsh-pw-workspace.
+ * Host half of dsh-pw-workspace.
  *
  * Routes (same-origin, under the DSH web server):
  *   GET  /dsh-pw-workspace/api/state    -> pw repos, groups, and DSH workspaces
@@ -7,20 +7,20 @@
  *   GET  /dsh-pw-workspace/api/job?id=  -> poll that job
  *   POST /dsh-pw-workspace/api/register -> register an existing pw group as a DSH workspace
  *
- * Creating worktrees goes through the user's .worktrees/pw.mjs CLI, so the
- * visual flow shares pw's validation, branch rules, and cleanup semantics.
+ * Creating worktrees goes through the bundled vendor/pw.mjs CLI (with PW_ROOT
+ * pointing at the user's chosen root), so the visual flow shares pw's
+ * validation, branch rules, and cleanup semantics.
  */
 import fs from "node:fs";
 import path from "node:path";
 import {
-  DEFAULT_ROOT,
+  BUNDLED_PW_SCRIPT,
   buildCreateArgs,
   collectState,
   discoverRepos,
   execResult,
   parsePwAddSummary,
   pathKey,
-  pwPaths,
   readPwConfig,
   validateCreateRequest,
   worktreeBaseOf,
@@ -99,8 +99,21 @@ function firstLine(text, fallback) {
  */
 export function apply(ctx, config) {
   const configuredRoot = typeof config?.root === "string" ? config.root.trim() : "";
-  const root = path.resolve(configuredRoot === "" ? DEFAULT_ROOT : configuredRoot);
-  const script = pwPaths(root).script;
+  const script = BUNDLED_PW_SCRIPT;
+
+  /** Resolve the per-request root, falling back to the optional config root. */
+  function resolveRoot(value) {
+    const raw = typeof value === "string" && value.trim() !== "" ? value.trim() : configuredRoot;
+    if (raw === "") throw new HttpError(400, "尚未选择仓库根目录");
+    if (!path.isAbsolute(raw)) throw new HttpError(400, "仓库根目录必须是绝对路径");
+    try {
+      if (!fs.statSync(raw).isDirectory()) throw new HttpError(400, `仓库根目录不是文件夹：${raw}`);
+      return fs.realpathSync.native(raw);
+    } catch (error) {
+      if (error instanceof HttpError) throw error;
+      throw new HttpError(400, `仓库根目录不存在：${raw}`);
+    }
+  }
 
   /** @type {Map<string, any>} */
   const jobs = new Map();
@@ -138,11 +151,11 @@ export function apply(ctx, config) {
     return process.execPath;
   }
 
-  /** Run pw.mjs with the Electron/Node executable that hosts DSH. */
-  function runPw(args, timeoutMs) {
+  /** Run the bundled pw CLI against one user root. */
+  function runPw(root, args, timeoutMs) {
     return execResult(nodeExecutable(), [script, ...args], {
       cwd: root,
-      env: { ...process.env, ELECTRON_RUN_AS_NODE: "1" },
+      env: { ...process.env, ELECTRON_RUN_AS_NODE: "1", PW_ROOT: root },
       timeoutMs,
       maxBuffer: 4 * 1024 * 1024,
     });
@@ -163,7 +176,7 @@ export function apply(ctx, config) {
 
   async function runCreateJob(job, prepared) {
     try {
-      const dry = await runPw([...prepared.args, "--dry-run"], 120_000);
+      const dry = await runPw(prepared.root, [...prepared.args, "--dry-run"], 120_000);
       appendLog(job, dry.stdout);
       appendLog(job, dry.stderr);
       if (dry.timedOut) {
@@ -176,7 +189,7 @@ export function apply(ctx, config) {
       }
 
       job.phase = "create";
-      const add = await runPw(prepared.args, ADD_TIMEOUT_MS);
+      const add = await runPw(prepared.root, prepared.args, ADD_TIMEOUT_MS);
       appendLog(job, add.stdout);
       appendLog(job, add.stderr);
       if (add.timedOut) {
@@ -254,6 +267,7 @@ export function apply(ctx, config) {
     // both pass the check while config/repository discovery is in flight.
     createStartInFlight = true;
     try {
+      const root = resolveRoot(body?.root);
       const configValue = await readPwConfig(root);
       const knownRepos = discoverRepos(root);
       const request = validateCreateRequest(body, knownRepos);
@@ -263,6 +277,7 @@ export function apply(ctx, config) {
 
       const prepared = {
         ...request,
+        root,
         args: buildCreateArgs(request),
         groupPath: path.join(worktreeBaseOf(root, configValue), request.name),
         worktreeBase: worktreeBaseOf(root, configValue),
@@ -277,7 +292,7 @@ export function apply(ctx, config) {
         result: null,
         startedAt: Date.now(),
         finishedAt: null,
-        plan: { name: request.name, repos: request.repos, branchByRepo: request.branchByRepo },
+        plan: { name: request.name, repos: request.repos, branchByRepo: request.branchByRepo, root },
       };
       jobs.set(job.id, job);
       activeJobId = job.id;
@@ -291,6 +306,7 @@ export function apply(ctx, config) {
   async function registerExisting(body) {
     const name = typeof body?.name === "string" ? body.name.trim() : "";
     if (name === "") throw new HttpError(400, "缺少组名");
+    const root = resolveRoot(body?.root);
     const configValue = await readPwConfig(root);
     const state = await collectState(root, configValue, ctx.workspaceRegistry);
     const group = state.groups.find((value) => value.name === name);
@@ -318,10 +334,12 @@ export function apply(ctx, config) {
       handler: (req, res) => {
         if (methodOf(req) !== "GET") return sendJson(res, 405, { error: "只支持 GET" });
         return respond(res, async () => {
+          const url = new URL(req.url ?? "/", "http://localhost");
+          const root = resolveRoot(url.searchParams.get("root"));
           const configValue = await readPwConfig(root);
           const state = await collectState(root, configValue, ctx.workspaceRegistry);
           const active = activeJobId === null ? undefined : jobs.get(activeJobId);
-          return { ...state, activeJob: active === undefined ? null : snap(active) };
+          return { ...state, root, activeJob: active === undefined ? null : snap(active) };
         });
       },
     }),

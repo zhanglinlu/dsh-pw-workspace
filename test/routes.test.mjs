@@ -7,10 +7,6 @@ import path from "node:path";
 import { Readable } from "node:stream";
 import { apply } from "../index.js";
 
-const PW_SCRIPT_SOURCE =
-  process.env.DSH_PW_SCRIPT_SOURCE ??
-  path.join(process.env.DSH_PW_WORKSPACE_ROOT ?? "C:\\Users\\Admin\\IdeaProjects", ".worktrees", "pw.mjs");
-
 function git(cwd, args) {
   return execFileSync("git", args, { cwd, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] }).trim();
 }
@@ -48,7 +44,7 @@ function makeResponse() {
   return { res, done };
 }
 
-function makeFakeContext(root) {
+function makeFakeContext() {
   const routes = new Map();
   const workspaces = [];
   let nextId = 1;
@@ -79,7 +75,7 @@ function makeFakeContext(root) {
       return fn();
     },
   };
-  const cleanup = apply(ctx, { root });
+  const cleanup = apply(ctx, {});
 
   async function call(urlPath, method = "GET", body) {
     const parsed = new URL(urlPath, "http://localhost");
@@ -107,18 +103,12 @@ function makeFakeContext(root) {
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 test("state -> create job -> register flow on a temporary pw root", async (t) => {
-  if (!fs.existsSync(PW_SCRIPT_SOURCE)) {
-    t.skip(`pw.mjs not found at ${PW_SCRIPT_SOURCE}`);
-    return;
-  }
-
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "dsh-pw-routes-"));
   t.after(() => {
     fs.rmSync(root, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
   });
 
   fs.mkdirSync(path.join(root, ".worktrees", "workspace"), { recursive: true });
-  fs.copyFileSync(PW_SCRIPT_SOURCE, path.join(root, ".worktrees", "pw.mjs"));
   fs.writeFileSync(
     path.join(root, ".worktrees", "pw.config.json"),
     JSON.stringify(
@@ -136,7 +126,7 @@ test("state -> create job -> register flow on a temporary pw root", async (t) =>
   initRepo(path.join(root, "alpha"));
   initRepo(path.join(root, "beta"));
 
-  const fake = makeFakeContext(root);
+  const fake = makeFakeContext();
   t.after(() => {
     try {
       fake.cleanup?.();
@@ -145,13 +135,19 @@ test("state -> create job -> register flow on a temporary pw root", async (t) =>
     }
   });
 
-  const initial = await fake.call("/dsh-pw-workspace/api/state");
+  const noRoot = await fake.call("/dsh-pw-workspace/api/state");
+  assert.equal(noRoot.status, 400);
+  assert.match(noRoot.json.error, /尚未选择仓库根目录/u);
+
+  const stateUrl = `/dsh-pw-workspace/api/state?root=${encodeURIComponent(root)}`;
+  const initial = await fake.call(stateUrl);
   assert.equal(initial.status, 200);
   assert.equal(initial.json.repos.length, 2);
   assert.equal(initial.json.groups.length, 0);
   assert.equal(initial.json.pwReady, true);
 
   const bad = await fake.call("/dsh-pw-workspace/api/create", "POST", {
+    root,
     name: "demo",
     repos: ["alpha"],
     branchByRepo: { alpha: "feature/new" },
@@ -160,6 +156,7 @@ test("state -> create job -> register flow on a temporary pw root", async (t) =>
   assert.equal(bad.json.plan.name, "demo");
 
   const whileRunning = await fake.call("/dsh-pw-workspace/api/create", "POST", {
+    root,
     name: "second",
     repos: ["beta"],
     branchByRepo: { beta: "feature/second" },
@@ -179,7 +176,7 @@ test("state -> create job -> register flow on a temporary pw root", async (t) =>
   assert.equal(job.result.workspace.created, true);
   assert.ok(fs.existsSync(path.join(job.result.path, "alpha", ".git")));
 
-  const after = await fake.call("/dsh-pw-workspace/api/state");
+  const after = await fake.call(stateUrl);
   assert.equal(after.json.groups.length, 1);
   assert.equal(after.json.groups[0].name, "demo");
   assert.equal(after.json.groups[0].items.length, 1);
@@ -189,13 +186,13 @@ test("state -> create job -> register flow on a temporary pw root", async (t) =>
   assert.equal(after.json.workspaces.length, 1);
 
   // /register is idempotent for an already registered group.
-  const again = await fake.call("/dsh-pw-workspace/api/register", "POST", { name: "demo" });
+  const again = await fake.call("/dsh-pw-workspace/api/register", "POST", { root, name: "demo" });
   assert.equal(again.status, 200);
   assert.equal(again.json.created, false);
 
   // If the DSH registration is gone while the worktree group still exists, /register restores it.
   fake.workspaces.length = 0;
-  const restored = await fake.call("/dsh-pw-workspace/api/register", "POST", { name: "demo" });
+  const restored = await fake.call("/dsh-pw-workspace/api/register", "POST", { root, name: "demo" });
   assert.equal(restored.status, 200);
   assert.equal(restored.json.created, true);
   assert.equal(fake.workspaces.length, 1);

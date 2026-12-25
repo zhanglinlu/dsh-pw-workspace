@@ -12,9 +12,9 @@ const entry = path.join(here, "..", "src", "client", "page.jsx");
 const outfile = path.join(here, `.ssr-page-${process.pid}.mjs`);
 
 const fixture = {
-  root: "C:\\Users\\Admin\\IdeaProjects",
-  worktreeBase: "C:\\Users\\Admin\\IdeaProjects\\.worktrees\\workspace",
-  pwScript: "C:\\Users\\Admin\\IdeaProjects\\.worktrees\\pw.mjs",
+  root: "C:\\work\\repos",
+  worktreeBase: "C:\\work\\repos\\.worktrees\\workspace",
+  pwScript: "C:\\work\\repos\\.worktrees\\pw.mjs",
   pwReady: true,
   config: {
     baseBranch: "master",
@@ -26,7 +26,7 @@ const fixture = {
   repos: [
     {
       name: "distribution-core",
-      path: "C:\\Users\\Admin\\IdeaProjects\\distribution-core",
+      path: "C:\\work\\repos\\distribution-core",
       currentBranch: "daily",
       detached: false,
       dirty: true,
@@ -34,7 +34,7 @@ const fixture = {
       remoteBranches: ["feature/remote"],
       worktrees: [
         {
-          path: "C:\\Users\\Admin\\IdeaProjects\\distribution-core",
+          path: "C:\\work\\repos\\distribution-core",
           branch: "daily",
           detached: false,
           locked: false,
@@ -46,7 +46,7 @@ const fixture = {
     },
     {
       name: "distribution-user-center",
-      path: "C:\\Users\\Admin\\IdeaProjects\\distribution-user-center",
+      path: "C:\\work\\repos\\distribution-user-center",
       currentBranch: "master",
       detached: false,
       dirty: false,
@@ -59,11 +59,11 @@ const fixture = {
   groups: [
     {
       name: "demo",
-      path: "C:\\Users\\Admin\\IdeaProjects\\.worktrees\\workspace\\demo",
+      path: "C:\\work\\repos\\.worktrees\\workspace\\demo",
       items: [
         {
           repo: "distribution-core",
-          path: "C:\\Users\\Admin\\IdeaProjects\\.worktrees\\workspace\\demo\\distribution-core",
+          path: "C:\\work\\repos\\.worktrees\\workspace\\demo\\distribution-core",
           branch: "feature/aries/20261225/demo",
           incomplete: false,
         },
@@ -71,7 +71,7 @@ const fixture = {
       workspace: { workspaceId: "ws-1", title: "demo", sessionCount: 1 },
     },
   ],
-  workspaces: [{ workspaceId: "ws-1", title: "demo", path: "C:\\Users\\Admin\\IdeaProjects\\.worktrees\\workspace\\demo", sessionCount: 1 }],
+  workspaces: [{ workspaceId: "ws-1", title: "demo", path: "C:\\work\\repos\\.worktrees\\workspace\\demo", sessionCount: 1 }],
   generatedAt: Date.now(),
 };
 
@@ -102,6 +102,7 @@ test("the main panel renders its loaded state without throwing", async (t) => {
   assert.match(html, /demo/u);
   assert.match(html, /badgeRegistered/u);
 
-  const loading = renderToStaticMarkup(React.createElement(PwWorkspacesPage, { ctx, t: tFn }));
-  assert.match(loading, /loading/u);
+  const firstUse = renderToStaticMarkup(React.createElement(PwWorkspacesPage, { ctx, t: tFn }));
+  assert.match(firstUse, /selectRootTitle/u);
+  assert.match(firstUse, /chooseRoot/u);
 });

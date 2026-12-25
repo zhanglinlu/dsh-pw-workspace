@@ -1,5 +1,5 @@
 window.__ModuleLoader__.load({
-  id: "@local/dsh-pw-workspace",
+  id: "dsh-pw-workspace",
   factory(require) {
     const module = { exports: {} };
     const exports = module.exports;
@@ -44,7 +44,7 @@ var import_react2 = __toESM(require("react"), 1);
 var import_react = __toESM(require("react"), 1);
 
 // src/client/styles.css
-var styles_default = `/* @local/dsh-pw-workspace \u2014 colors come from the host's --dsw-alias-* tokens. */
+var styles_default = `/* dsh-pw-workspace \u2014 colors come from the host's --dsw-alias-* tokens. */
 
 .dspw-root,
 .dspw-root * {
@@ -133,6 +133,24 @@ var styles_default = `/* @local/dsh-pw-workspace \u2014 colors come from the hos
   align-items: center;
   gap: 6px;
   flex: none;
+}
+
+.dspw-rootbar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  padding: 7px 12px;
+  border: 1px solid var(--dsw-alias-border-l1, #34363b);
+  border-radius: 8px;
+  background: var(--dsw-alias-bg-layer-1, #1e1f22);
+}
+
+.dspw-rootbar-path {
+  flex: 1 1 260px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  color: var(--dsw-alias-label-secondary, #b6b8bb);
 }
 
 /* ---------- controls ---------- */
@@ -1000,24 +1018,24 @@ async function call(path, init) {
   if (data !== null && typeof data.error === "string") throw new Error(data.error);
   return data;
 }
-function getState() {
-  return call("/state");
+function getState(root) {
+  return call(`/state?root=${encodeURIComponent(root)}`);
 }
-function createJob(payload) {
+function createJob(root, payload) {
   return call("/create", {
     method: "POST",
     headers: { "content-type": "application/json" },
-    body: JSON.stringify(payload)
+    body: JSON.stringify({ ...payload, root })
   });
 }
 function getJob(id) {
   return call(`/job?id=${encodeURIComponent(id)}`);
 }
-function registerGroup(name) {
+function registerGroup(root, name) {
   return call("/register", {
     method: "POST",
     headers: { "content-type": "application/json" },
-    body: JSON.stringify({ name })
+    body: JSON.stringify({ root, name })
   });
 }
 
@@ -1121,6 +1139,7 @@ var PHASE_KEYS = {
   workspace: "phaseWorkspace"
 };
 var JOB_STORAGE_KEY = "dsh-pw-workspace:active-job";
+var ROOT_STORAGE_KEY = "dsh-pw-workspace:root";
 function readSavedJobId() {
   try {
     return window.localStorage.getItem(JOB_STORAGE_KEY);
@@ -1132,6 +1151,20 @@ function saveJobId(id) {
   try {
     if (id === null || id === void 0 || id === "") window.localStorage.removeItem(JOB_STORAGE_KEY);
     else window.localStorage.setItem(JOB_STORAGE_KEY, String(id));
+  } catch {
+  }
+}
+function readSavedRoot() {
+  try {
+    return window.localStorage.getItem(ROOT_STORAGE_KEY) ?? "";
+  } catch {
+    return "";
+  }
+}
+function saveRoot(root) {
+  try {
+    if (root === "") window.localStorage.removeItem(ROOT_STORAGE_KEY);
+    else window.localStorage.setItem(ROOT_STORAGE_KEY, root);
   } catch {
   }
 }
@@ -1160,10 +1193,12 @@ function Segmented({ label, value, options, onChange, disabled }) {
   ] });
 }
 function PwWorkspacesPage({ ctx, t, initialData = null }) {
+  const [root, setRoot] = import_react.default.useState(() => initialData?.root ?? readSavedRoot());
   const [data, setData] = import_react.default.useState(initialData);
   const [loading, setLoading] = import_react.default.useState(initialData === null);
   const [loadError, setLoadError] = import_react.default.useState(null);
   const [refreshing, setRefreshing] = import_react.default.useState(false);
+  const [pickingRoot, setPickingRoot] = import_react.default.useState(false);
   const [name, setName] = import_react.default.useState("");
   const [selected, setSelected] = import_react.default.useState([]);
   const [branchMode, setBranchMode] = import_react.default.useState("unified");
@@ -1184,9 +1219,10 @@ function PwWorkspacesPage({ ctx, t, initialData = null }) {
   const uid = import_react.default.useId().replace(/[^a-zA-Z0-9_-]/g, "");
   const reloadSeq = import_react.default.useRef(0);
   const reload = import_react.default.useCallback(async () => {
+    if (root === "") return null;
     const seq = ++reloadSeq.current;
     try {
-      const snapshot = await getState();
+      const snapshot = await getState(root);
       if (seq === reloadSeq.current) {
         setData(snapshot);
         setLoadError(null);
@@ -1200,9 +1236,18 @@ function PwWorkspacesPage({ ctx, t, initialData = null }) {
       if (seq === reloadSeq.current) throw error;
       return null;
     }
-  }, []);
+  }, [root]);
   import_react.default.useEffect(() => {
     let alive = true;
+    if (root === "") {
+      setLoading(false);
+      return () => {
+        alive = false;
+      };
+    }
+    setLoading(true);
+    setData(null);
+    setLoadError(null);
     reload().catch((error) => {
       if (alive) setLoadError(errorMessage(error));
     }).finally(() => {
@@ -1211,7 +1256,7 @@ function PwWorkspacesPage({ ctx, t, initialData = null }) {
     return () => {
       alive = false;
     };
-  }, [reload]);
+  }, [reload, root]);
   const handleRefresh = import_react.default.useCallback(async () => {
     setRefreshing(true);
     try {
@@ -1222,6 +1267,32 @@ function PwWorkspacesPage({ ctx, t, initialData = null }) {
       setRefreshing(false);
     }
   }, [reload]);
+  async function handlePickRoot() {
+    if (pickingRoot) return;
+    setActionError(null);
+    setPickingRoot(true);
+    try {
+      const picked = await ctx.uiWorkspace.pickDirectory();
+      if (picked === null || picked === void 0 || picked === "") return;
+      const nextRoot = String(picked);
+      if (nextRoot === root) return;
+      saveRoot(nextRoot);
+      saveJobId(null);
+      setPollError(null);
+      setJob(null);
+      setSelected([]);
+      setPerRepoBranch({});
+      setPerRepoSource({});
+      setSearch("");
+      setNotice(null);
+      setSubmitError(null);
+      setRoot(nextRoot);
+    } catch (error) {
+      setActionError(t("actionFailed", { message: errorMessage(error) }));
+    } finally {
+      setPickingRoot(false);
+    }
+  }
   const finishJob = import_react.default.useCallback(
     async (next) => {
       const result = next.result;
@@ -1445,7 +1516,7 @@ function PwWorkspacesPage({ ctx, t, initialData = null }) {
     setPollError(null);
     setBusy(true);
     try {
-      const created = await createJob({
+      const created = await createJob(root, {
         name: trimmedName,
         repos: selectedRepos.map((repo) => repo.name),
         branchByRepo,
@@ -1476,7 +1547,7 @@ function PwWorkspacesPage({ ctx, t, initialData = null }) {
     setPendingAction(`register:${groupName}`);
     setActionError(null);
     try {
-      const result = await registerGroup(groupName);
+      const result = await registerGroup(root, groupName);
       setNotice({
         kind: "registered",
         name: groupName,
@@ -1512,7 +1583,7 @@ function PwWorkspacesPage({ ctx, t, initialData = null }) {
         return t("planMissingBranch");
     }
   }
-  if (data === null && loadError === null) {
+  if (root !== "" && data === null && loadError === null) {
     return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "dspw-root", children: [
       /* @__PURE__ */ (0, import_jsx_runtime.jsx)("style", { "data-dsh-pw-workspace": true, children: styles_default }),
       /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "dspw-center", children: t("loading") })
@@ -1524,8 +1595,7 @@ function PwWorkspacesPage({ ctx, t, initialData = null }) {
       /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("header", { className: "dspw-top", children: [
         /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "dspw-top-copy", children: [
           /* @__PURE__ */ (0, import_jsx_runtime.jsx)("h1", { className: "dspw-title", children: t("title") }),
-          /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { className: "dspw-subtitle", children: t("subtitle") }),
-          data !== null ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { className: "dspw-rootline", children: t("rootLine", { root: data.root }) }) : null
+          /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { className: "dspw-subtitle", children: t("subtitle") })
         ] }),
         /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "dspw-top-actions", children: [
           /* @__PURE__ */ (0, import_jsx_runtime.jsx)(
@@ -1534,16 +1604,47 @@ function PwWorkspacesPage({ ctx, t, initialData = null }) {
               type: "button",
               className: "dspw-btn",
               onClick: () => void handleRefresh(),
-              disabled: refreshing || loading,
+              disabled: root === "" || refreshing || loading,
               children: refreshing ? t("refreshing") : t("refresh")
             }
           ),
           /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", { type: "button", className: "dspw-btn", onClick: () => ctx.layout.selectPanel(null), children: t("back") })
         ] })
       ] }),
+      /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "dspw-rootbar", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "dspw-label", children: t("rootLabel") }),
+        /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "dspw-mono dspw-rootbar-path", children: root === "" ? t("rootNotChosen") : root }),
+        /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "dspw-spacer" }),
+        /* @__PURE__ */ (0, import_jsx_runtime.jsx)(
+          "button",
+          {
+            type: "button",
+            className: "dspw-btn",
+            onClick: () => void handlePickRoot(),
+            disabled: pickingRoot || jobRunning || busy,
+            children: pickingRoot ? t("pickingRoot") : root === "" ? t("chooseRoot") : t("changeRoot")
+          }
+        )
+      ] }),
       loadError !== null ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "dspw-alert", "data-tone": "error", role: "alert", children: [
         /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "dspw-alert-text", children: t("loadFailed", { message: loadError }) }),
         /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", { type: "button", className: "dspw-btn", onClick: () => void handleRefresh(), disabled: refreshing, children: t("retry") })
+      ] }) : null,
+      root === "" ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", { className: "dspw-card", "aria-labelledby": `dspw-rootpick-title-${uid}`, children: [
+        /* @__PURE__ */ (0, import_jsx_runtime.jsx)("header", { className: "dspw-card-head", children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", { id: `dspw-rootpick-title-${uid}`, className: "dspw-card-title", children: t("selectRootTitle") }) }),
+        /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "dspw-card-body", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { className: "dspw-hint", children: t("selectRootDescription") }),
+          /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(
+            "button",
+            {
+              type: "button",
+              className: "dspw-btn dspw-btn-primary",
+              onClick: () => void handlePickRoot(),
+              disabled: pickingRoot,
+              children: pickingRoot ? t("pickingRoot") : t("chooseRoot")
+            }
+          ) })
+        ] })
       ] }) : null,
       data !== null ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
         data.pwReady === false ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "dspw-alert", "data-tone": "error", role: "alert", children: t("pwMissing", { path: data.pwScript }) }) : null,
@@ -1893,6 +1994,13 @@ var zh = {
   title: "pw \u5DE5\u4F5C\u533A",
   subtitle: "\u4ECE\u591A\u4E2A\u4ED3\u5E93\u9009\u62E9\u5206\u652F\uFF0C\u4E00\u6B21\u751F\u6210 pw worktree \u7EC4\uFF0C\u5E76\u76F4\u63A5\u767B\u8BB0\u4E3A DSH \u5DE5\u4F5C\u533A\u3002",
   rootLine: "\u4ED3\u5E93\u6839\u76EE\u5F55\uFF1A{root}",
+  rootLabel: "\u4ED3\u5E93\u6839\u76EE\u5F55",
+  rootNotChosen: "\u5C1A\u672A\u9009\u62E9",
+  chooseRoot: "\u9009\u62E9\u6839\u76EE\u5F55",
+  changeRoot: "\u5207\u6362\u6839\u76EE\u5F55",
+  pickingRoot: "\u6B63\u5728\u9009\u62E9\u2026",
+  selectRootTitle: "\u9009\u62E9\u4ED3\u5E93\u6839\u76EE\u5F55",
+  selectRootDescription: "\u9009\u62E9\u4E00\u4E2A\u5305\u542B\u591A\u4E2A git \u4ED3\u5E93\u7684\u6587\u4EF6\u5939\uFF08\u8BE5\u6587\u4EF6\u5939\u672C\u8EAB\u4E0D\u9700\u8981\u662F git \u4ED3\u5E93\uFF09\u3002\u63D2\u4EF6\u53EA\u4F1A\u626B\u63CF\u5B83\u4E0B\u9762\u4E00\u5C42\u7684\u4ED3\u5E93\u3002",
   refresh: "\u5237\u65B0",
   refreshing: "\u5237\u65B0\u4E2D\u2026",
   back: "\u8FD4\u56DE\u4F1A\u8BDD",
@@ -1986,6 +2094,13 @@ var en = {
   title: "pw workspaces",
   subtitle: "Pick branches across repositories, create a pw worktree group in one go, and register it as a DSH workspace.",
   rootLine: "Repository root: {root}",
+  rootLabel: "Repository root",
+  rootNotChosen: "Not selected",
+  chooseRoot: "Choose root folder",
+  changeRoot: "Change root folder",
+  pickingRoot: "Choosing\u2026",
+  selectRootTitle: "Choose a repository root",
+  selectRootDescription: "Pick a folder that contains multiple git repositories (the folder itself does not need to be a git repository). Only repositories directly under it are discovered.",
   refresh: "Refresh",
   refreshing: "Refreshing\u2026",
   back: "Back to conversation",

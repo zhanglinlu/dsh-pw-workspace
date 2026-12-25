@@ -1,4 +1,4 @@
-/* @local/dsh-pw-workspace — colors come from the host's --dsw-alias-* tokens. */
+/* dsh-pw-workspace — colors come from the host's --dsw-alias-* tokens. */
 
 .dspw-root,
 .dspw-root * {
@@ -87,6 +87,24 @@
   align-items: center;
   gap: 6px;
   flex: none;
+}
+
+.dspw-rootbar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  padding: 7px 12px;
+  border: 1px solid var(--dsw-alias-border-l1, #34363b);
+  border-radius: 8px;
+  background: var(--dsw-alias-bg-layer-1, #1e1f22);
+}
+
+.dspw-rootbar-path {
+  flex: 1 1 260px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  color: var(--dsw-alias-label-secondary, #b6b8bb);
 }
 
 /* ---------- controls ---------- */

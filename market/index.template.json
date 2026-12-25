@@ -1,0 +1,32 @@
+{
+  "format": 1,
+  "title": { "en": "pw workspace", "zh": "pw 工作区" },
+  "metadata": {
+    "categories": {
+      "git": { "title": { "en": "Git", "zh": "Git 工具" } }
+    }
+  },
+  "plugins": [
+    {
+      "name": "dsh-pw-workspace",
+      "title": { "en": "pw workspaces", "zh": "pw 工作区" },
+      "description": {
+        "en": "Visual pw worktree groups: pick repositories and branches, create worktrees, and register the folder as a DSH workspace.",
+        "zh": "可视化 pw worktree 分组：多选仓库与分支，创建 worktree，并登记为 DSH 工作区。"
+      },
+      "icon": "https://raw.githubusercontent.com/zhanglinlu/dsh-pw-workspace/main/assets/icon.png",
+      "author": "zhanglinlu",
+      "homepage": "https://github.com/zhanglinlu/dsh-pw-workspace#readme",
+      "repository": { "url": "https://github.com/zhanglinlu/dsh-pw-workspace" },
+      "metadata": { "category": "git" },
+      "versions": [
+        {
+          "version": "0.1.0",
+          "publishTimestamp": "__PUBLISH_TIMESTAMP__",
+          "source": { "type": "npm" },
+          "engines": { "dsh": "^0.3.0-rc.5" }
+        }
+      ]
+    }
+  ]
+}

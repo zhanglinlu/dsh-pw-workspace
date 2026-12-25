@@ -1,4 +1,4 @@
-/** Same-origin Host calls for @local/dsh-pw-workspace. */
+/** Same-origin Host calls for dsh-pw-workspace. */
 const BASE = "/dsh-pw-workspace/api";
 
 async function call(path, init) {
@@ -25,16 +25,16 @@ async function call(path, init) {
 }
 
 /** Current repos, pw groups, and DSH workspaces. */
-export function getState() {
-  return call("/state");
+export function getState(root) {
+  return call(`/state?root=${encodeURIComponent(root)}`);
 }
 
 /** Start a pw add job; resolves with the initial job snapshot. */
-export function createJob(payload) {
+export function createJob(root, payload) {
   return call("/create", {
     method: "POST",
     headers: { "content-type": "application/json" },
-    body: JSON.stringify(payload),
+    body: JSON.stringify({ ...payload, root }),
   });
 }
 
@@ -44,10 +44,10 @@ export function getJob(id) {
 }
 
 /** Register an already existing pw group directory as a DSH workspace. */
-export function registerGroup(name) {
+export function registerGroup(root, name) {
   return call("/register", {
     method: "POST",
     headers: { "content-type": "application/json" },
-    body: JSON.stringify({ name }),
+    body: JSON.stringify({ root, name }),
   });
 }

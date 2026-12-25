@@ -26,6 +26,7 @@ const PHASE_KEYS = {
 };
 
 const JOB_STORAGE_KEY = "dsh-pw-workspace:active-job";
+const ROOT_STORAGE_KEY = "dsh-pw-workspace:root";
 
 /** The job id survives a panel unmount or a page refresh in the same browser. */
 function readSavedJobId() {
@@ -42,6 +43,24 @@ function saveJobId(id) {
     else window.localStorage.setItem(JOB_STORAGE_KEY, String(id));
   } catch {
     // Storage can be unavailable (private mode / quota); the live page still works.
+  }
+}
+
+/** The chosen multi-repo root is a browser preference of this DSH client. */
+function readSavedRoot() {
+  try {
+    return window.localStorage.getItem(ROOT_STORAGE_KEY) ?? "";
+  } catch {
+    return "";
+  }
+}
+
+function saveRoot(root) {
+  try {
+    if (root === "") window.localStorage.removeItem(ROOT_STORAGE_KEY);
+    else window.localStorage.setItem(ROOT_STORAGE_KEY, root);
+  } catch {
+    // Storage can be unavailable; the chosen root still lives in page state.
   }
 }
 
@@ -82,10 +101,12 @@ function Segmented({ label, value, options, onChange, disabled }) {
  * @param props.t - the locale-bound translate function for this plugin.
  */
 export function PwWorkspacesPage({ ctx, t, initialData = null }) {
+  const [root, setRoot] = React.useState(() => initialData?.root ?? readSavedRoot());
   const [data, setData] = React.useState(initialData);
   const [loading, setLoading] = React.useState(initialData === null);
   const [loadError, setLoadError] = React.useState(null);
   const [refreshing, setRefreshing] = React.useState(false);
+  const [pickingRoot, setPickingRoot] = React.useState(false);
 
   const [name, setName] = React.useState("");
   const [selected, setSelected] = React.useState([]);
@@ -110,9 +131,10 @@ export function PwWorkspacesPage({ ctx, t, initialData = null }) {
 
   const reloadSeq = React.useRef(0);
   const reload = React.useCallback(async () => {
+    if (root === "") return null;
     const seq = ++reloadSeq.current;
     try {
-      const snapshot = await getState();
+      const snapshot = await getState(root);
       if (seq === reloadSeq.current) {
         setData(snapshot);
         setLoadError(null);
@@ -127,10 +149,19 @@ export function PwWorkspacesPage({ ctx, t, initialData = null }) {
       if (seq === reloadSeq.current) throw error;
       return null;
     }
-  }, []);
+  }, [root]);
 
   React.useEffect(() => {
     let alive = true;
+    if (root === "") {
+      setLoading(false);
+      return () => {
+        alive = false;
+      };
+    }
+    setLoading(true);
+    setData(null);
+    setLoadError(null);
     reload()
       .catch((error) => {
         if (alive) setLoadError(errorMessage(error));
@@ -141,7 +172,7 @@ export function PwWorkspacesPage({ ctx, t, initialData = null }) {
     return () => {
       alive = false;
     };
-  }, [reload]);
+  }, [reload, root]);
 
   const handleRefresh = React.useCallback(async () => {
     setRefreshing(true);
@@ -153,6 +184,33 @@ export function PwWorkspacesPage({ ctx, t, initialData = null }) {
       setRefreshing(false);
     }
   }, [reload]);
+
+  async function handlePickRoot() {
+    if (pickingRoot) return;
+    setActionError(null);
+    setPickingRoot(true);
+    try {
+      const picked = await ctx.uiWorkspace.pickDirectory();
+      if (picked === null || picked === undefined || picked === "") return;
+      const nextRoot = String(picked);
+      if (nextRoot === root) return;
+      saveRoot(nextRoot);
+      saveJobId(null);
+      setPollError(null);
+      setJob(null);
+      setSelected([]);
+      setPerRepoBranch({});
+      setPerRepoSource({});
+      setSearch("");
+      setNotice(null);
+      setSubmitError(null);
+      setRoot(nextRoot);
+    } catch (error) {
+      setActionError(t("actionFailed", { message: errorMessage(error) }));
+    } finally {
+      setPickingRoot(false);
+    }
+  }
 
   const finishJob = React.useCallback(
     async (next) => {
@@ -422,7 +480,7 @@ export function PwWorkspacesPage({ ctx, t, initialData = null }) {
     setPollError(null);
     setBusy(true);
     try {
-      const created = await createJob({
+      const created = await createJob(root, {
         name: trimmedName,
         repos: selectedRepos.map((repo) => repo.name),
         branchByRepo,
@@ -457,7 +515,7 @@ export function PwWorkspacesPage({ ctx, t, initialData = null }) {
     setPendingAction(`register:${groupName}`);
     setActionError(null);
     try {
-      const result = await registerGroup(groupName);
+      const result = await registerGroup(root, groupName);
       setNotice({
         kind: "registered",
         name: groupName,
@@ -495,7 +553,7 @@ export function PwWorkspacesPage({ ctx, t, initialData = null }) {
     }
   }
 
-  if (data === null && loadError === null) {
+  if (root !== "" && data === null && loadError === null) {
     return (
       <div className="dspw-root">
         <style data-dsh-pw-workspace>{css}</style>
@@ -512,14 +570,13 @@ export function PwWorkspacesPage({ ctx, t, initialData = null }) {
           <div className="dspw-top-copy">
             <h1 className="dspw-title">{t("title")}</h1>
             <p className="dspw-subtitle">{t("subtitle")}</p>
-            {data !== null ? <p className="dspw-rootline">{t("rootLine", { root: data.root })}</p> : null}
           </div>
           <div className="dspw-top-actions">
             <button
               type="button"
               className="dspw-btn"
               onClick={() => void handleRefresh()}
-              disabled={refreshing || loading}
+              disabled={root === "" || refreshing || loading}
             >
               {refreshing ? t("refreshing") : t("refresh")}
             </button>
@@ -529,6 +586,20 @@ export function PwWorkspacesPage({ ctx, t, initialData = null }) {
           </div>
         </header>
 
+        <div className="dspw-rootbar">
+          <span className="dspw-label">{t("rootLabel")}</span>
+          <span className="dspw-mono dspw-rootbar-path">{root === "" ? t("rootNotChosen") : root}</span>
+          <span className="dspw-spacer" />
+          <button
+            type="button"
+            className="dspw-btn"
+            onClick={() => void handlePickRoot()}
+            disabled={pickingRoot || jobRunning || busy}
+          >
+            {pickingRoot ? t("pickingRoot") : root === "" ? t("chooseRoot") : t("changeRoot")}
+          </button>
+        </div>
+
         {loadError !== null ? (
           <div className="dspw-alert" data-tone="error" role="alert">
             <span className="dspw-alert-text">{t("loadFailed", { message: loadError })}</span>
@@ -536,6 +607,29 @@ export function PwWorkspacesPage({ ctx, t, initialData = null }) {
               {t("retry")}
             </button>
           </div>
+        ) : null}
+
+        {root === "" ? (
+          <section className="dspw-card" aria-labelledby={`dspw-rootpick-title-${uid}`}>
+            <header className="dspw-card-head">
+              <h2 id={`dspw-rootpick-title-${uid}`} className="dspw-card-title">
+                {t("selectRootTitle")}
+              </h2>
+            </header>
+            <div className="dspw-card-body">
+              <p className="dspw-hint">{t("selectRootDescription")}</p>
+              <div>
+                <button
+                  type="button"
+                  className="dspw-btn dspw-btn-primary"
+                  onClick={() => void handlePickRoot()}
+                  disabled={pickingRoot}
+                >
+                  {pickingRoot ? t("pickingRoot") : t("chooseRoot")}
+                </button>
+              </div>
+            </div>
+          </section>
         ) : null}
 
         {data !== null ? (

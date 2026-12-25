@@ -12,9 +12,9 @@ const entry = path.join(here, "..", "src", "client", "page.jsx");
 const outfile = path.join(here, `.ssr-interaction-${process.pid}.mjs`);
 
 const state = {
-  root: "C:\\Users\\Admin\\IdeaProjects",
-  worktreeBase: "C:\\Users\\Admin\\IdeaProjects\\.worktrees\\workspace",
-  pwScript: "C:\\Users\\Admin\\IdeaProjects\\.worktrees\\pw.mjs",
+  root: "C:\\work\\repos",
+  worktreeBase: "C:\\work\\repos\\.worktrees\\workspace",
+  pwScript: "C:\\work\\repos\\.worktrees\\pw.mjs",
   pwReady: true,
   config: {
     baseBranch: "master",
@@ -26,7 +26,7 @@ const state = {
   repos: [
     {
       name: "distribution-core",
-      path: "C:\\Users\\Admin\\IdeaProjects\\distribution-core",
+      path: "C:\\work\\repos\\distribution-core",
       currentBranch: "daily",
       detached: false,
       dirty: false,
@@ -37,7 +37,7 @@ const state = {
     },
     {
       name: "distribution-user-center",
-      path: "C:\\Users\\Admin\\IdeaProjects\\distribution-user-center",
+      path: "C:\\work\\repos\\distribution-user-center",
       currentBranch: "master",
       detached: false,
       dirty: false,
@@ -60,7 +60,7 @@ function response(value) {
   };
 }
 
-test("the page selects a repo, creates a job, polls it twice and shows success", async (t) => {
+test("the page uses the saved root, selects a repo, retries a failed poll, and shows success", async (t) => {
   await build({
     entryPoints: [entry],
     outfile,
@@ -94,6 +94,7 @@ test("the page selects a repo, creates a job, polls it twice and shows success",
 
   let polls = 0;
   let createPayload = null;
+  let stateUrl = null;
   const jobRunning = {
     id: "job-1",
     state: "running",
@@ -105,7 +106,10 @@ test("the page selects a repo, creates a job, polls it twice and shows success",
   };
   globalThis.fetch = async (url, init) => {
     const text = String(url);
-    if (text.endsWith("/dsh-pw-workspace/api/state")) return response(state);
+    if (text.startsWith("/dsh-pw-workspace/api/state?root=")) {
+      stateUrl = text;
+      return response(state);
+    }
     if (text.endsWith("/dsh-pw-workspace/api/create")) {
       createPayload = JSON.parse(init.body);
       return response(jobRunning);
@@ -120,7 +124,7 @@ test("the page selects a repo, creates a job, polls it twice and shows success",
         phase: "done",
         result: {
           name: "my-test",
-          path: "C:\\Users\\Admin\\IdeaProjects\\.worktrees\\workspace\\my-test",
+          path: "C:\\work\\repos\\.worktrees\\workspace\\my-test",
           repos: ["distribution-core"],
           workspace: { workspaceId: "ws-new", title: "my-test" },
         },
@@ -129,7 +133,10 @@ test("the page selects a repo, creates a job, polls it twice and shows success",
     throw new Error(`unexpected fetch: ${text}`);
   };
 
-  const ctx = { layout: { selectPanel() {} }, uiWorkspace: { openWorkspace() {} } };
+  const ctx = {
+    layout: { selectPanel() {} },
+    uiWorkspace: { openWorkspace() {}, pickDirectory: async () => state.root },
+  };
   const translate = (key) => key;
   const container = dom.window.document.getElementById("root");
   const root = createRoot(container);
@@ -168,7 +175,16 @@ test("the page selects a repo, creates a job, polls it twice and shows success",
   await act(async () => {
     root.render(React.createElement(PwWorkspacesPage, { ctx, t: translate }));
   });
+  await waitFor(() => container.textContent.includes("selectRootTitle"));
+  const chooseRootButton = [...container.querySelectorAll("button")].find(
+    (button) => button.textContent === "chooseRoot",
+  );
+  assert.ok(chooseRootButton, "the first-use screen has a choose-root button");
+  await act(async () => {
+    chooseRootButton.click();
+  });
   await waitFor(() => container.textContent.includes("repoSection"));
+  assert.equal(stateUrl, `/dsh-pw-workspace/api/state?root=${encodeURIComponent(state.root)}`);
 
   const createButton = () => container.querySelector(".dspw-btn-create");
   assert.equal(createButton().disabled, true, "create is disabled before name and repo are set");
@@ -203,6 +219,7 @@ test("the page selects a repo, creates a job, polls it twice and shows success",
 
   assert.equal(polls >= 3, true);
   assert.equal(dom.window.localStorage.getItem("dsh-pw-workspace:active-job"), null);
+  assert.equal(dom.window.localStorage.getItem("dsh-pw-workspace:root"), state.root);
   assert.equal(createPayload.name, "my-test");
   assert.deepEqual(createPayload.repos, ["distribution-core"]);
   assert.match(createPayload.branchByRepo["distribution-core"], /^feature\/aries\/\d{8}\/my-test$/u);

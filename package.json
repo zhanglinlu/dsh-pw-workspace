@@ -1,9 +1,29 @@
 {
-  "name": "@local/dsh-pw-workspace",
+  "name": "dsh-pw-workspace",
   "version": "0.1.0",
-  "private": true,
   "type": "module",
   "description": "Visual pw worktree groups: multi-select repositories, choose branches, create pw worktrees, and register the group folder as a DSH workspace.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/zhanglinlu/dsh-pw-workspace.git"
+  },
+  "homepage": "https://github.com/zhanglinlu/dsh-pw-workspace#readme",
+  "bugs": {
+    "url": "https://github.com/zhanglinlu/dsh-pw-workspace/issues"
+  },
+  "keywords": [
+    "deepseek-harness",
+    "dsh-plugin",
+    "git",
+    "worktree"
+  ],
+  "engines": {
+    "dsh": "^0.3.0-rc.5"
+  },
+  "bin": {
+    "pw": "./vendor/pw.mjs"
+  },
   "exports": {
     ".": "./index.js",
     "./client": "./client.js",
@@ -12,13 +32,19 @@
   },
   "files": [
     "index.js",
+    "build.mjs",
     "lib",
+    "vendor",
     "client.js",
     "src",
     "cordis.patch.yml",
     "locale/*.json",
     "icon.svg",
-    "README.md"
+    "assets",
+    "market",
+    "README.md",
+    "RELEASING.md",
+    "LICENSE"
   ],
   "dsh": {
     "bundle": {
@@ -37,6 +63,7 @@
   },
   "scripts": {
     "build": "node build.mjs",
+    "prepack": "node build.mjs",
     "check": "node --check index.js",
     "test": "node --test test/*.test.mjs"
   },

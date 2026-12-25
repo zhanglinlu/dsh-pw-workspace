@@ -2,7 +2,7 @@ import { build } from "esbuild";
 
 const banner = [
   "window.__ModuleLoader__.load({",
-  '  id: "@local/dsh-pw-workspace",',
+  '  id: "dsh-pw-workspace",',
   "  factory(require) {",
   "    const module = { exports: {} };",
   "    const exports = module.exports;",

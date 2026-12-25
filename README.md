@@ -1,20 +1,39 @@
-# @local/dsh-pw-workspace — pw 工作区
+# dsh-pw-workspace — pw 工作区
 
-给工作区里的 `pw`（`.worktrees/pw.mjs`）加一个可视化入口：
+[DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness)（DSH）的多仓库 Git worktree 面板：选择一个包含多个仓库的根目录，多选仓库，指定目标分支与源分支，一键用 `pw` 创建 worktree，并自动登记为 DSH 工作区。
 
-1. 多选 `IdeaProjects` 根目录下发现的 git 仓库；
+插件自带 `pw` CLI（`vendor/pw.mjs`），**不需要另外安装 pw**。
+
+## 功能
+
+1. 多选根目录下发现的 git 仓库（支持搜索、全选、清空）；
 2. 目标分支名可以**统一填一个**，也可以**逐仓填写**；源分支同样可以统一或逐仓指定；
 3. 点「创建」后由 `pw add` 为每个选中仓库创建 worktree：目标分支已存在就检出，不存在就从源分支新建；
-4. 创建成功后自动把 `pw` 的组目录（`.worktrees/workspace/<组名>`）登记为 DSH 工作区；
+4. 创建成功后自动把 `pw` 的组目录（`<root>/.worktrees/workspace/<组名>`）登记为 DSH 工作区；
 5. 右侧列出当前 pw 工作区（仓库、分支、路径、是否已登记 DSH 工作区），可直接打开并新建会话；底部可展开全部 DSH 工作区。
 
-入口：左侧边栏的 **PW 工作区**（`pw-workspaces` 面板）。
+入口：DSH 左侧边栏的 **PW 工作区**（`pw-workspaces` 面板）。
+
+## 安装
+
+要求 DSH `^0.3.0-rc.5`（见 `package.json` 的 `engines.dsh`）。
+
+- **DSH Desktop / Web UI**：打开 **Plugins → Add plugin**，输入 `dsh-pw-workspace`，点 Install，再 Enable。
+- **CLI（`dsh web`）**：
+
+  ```sh
+  dsh plugin --profile web add dsh-pw-workspace
+  ```
+
+首次打开面板会要求选择一个**仓库根目录**：一个包含多个 git 仓库的普通文件夹（它本身不需要是 git 仓库）。插件只扫描它下面一层的仓库。选择结果保存在当前浏览器的 `localStorage`，之后可用顶部的「切换根目录」修改。
+
+> 在 `dsh plugin add` 里刚发布的版本可能因 pnpm 的发布龄策略不被自动选中；需要立刻测试自己的版本时写精确版本，例如 `dsh-pw-workspace@0.1.0`。
 
 ## 页面行为
 
 - **目标分支名**：「统一分支名」时全部选中仓库使用同一个分支名；「逐仓填写」时在预览表里每个仓库单独填写。
-- **源分支**：「统一源分支」时使用同一个输入；「逐仓填写」时在预览表里逐仓填写。输入框留空时使用默认源分支（统一模式为 `baseBranch`，逐仓模式为 `bases[repo] ?? baseBranch`）。源分支只在该仓库的目标分支不存在、需要新建时生效。
-- **分支解析规则**（与 `pw` 完全一致）：目标分支本地或 `origin` 上已有 → 直接检出（只有 `origin` 有则从 `origin/<分支>` 建本地分支）；都没有 → 使用源分支新建。目标分支已被某个 worktree（含主检出）检出时，预览会直接标红，`pw add` 也会再次拒绝。
+- **源分支**：「统一源分支」时使用同一个输入；「逐仓填写」时在预览表里逐仓填写。输入框留空时使用默认源分支。默认源分支取 `bases[repo] ?? baseBranch`；若它在该仓库不存在，则回退到当前检出分支（再不行取本地第一个分支）。
+- **分支解析规则**（与 `pw` 一致）：目标分支本地或 `origin` 上已有 → 直接检出（只有 `origin` 有则从 `origin/<分支>` 建本地分支）；都没有 → 使用源分支新建。目标分支已被某个 worktree（含主检出）检出时，预览会直接标红，`pw add` 也会再次拒绝。
 - 目标分支名会做常见 Git ref 合法性预检（空格、`..`、`.lock`、`@{` 等）；非法名称在预览里标红并禁用提交，最终仍由 `pw`/git 再校验。
 - 统一分支名留空时，按 `pw.config.json` 的 `branchTemplate`（`{date}` / `{name}`）生成。
 - 创建分三个阶段显示：`pw add --dry-run` 校验 → `pw add` 创建 → 登记 DSH 工作区。失败时显示 `pw` 的错误和日志。
@@ -22,17 +41,41 @@
 - 仅当组目录还不是 DSH 工作区时，列表里显示「登记为 DSH 工作区」按钮；已登记的显示「打开并新建会话」（调用 DSH 的 `uiWorkspace.openWorkspace`，即打开该工作区的空白新会话）。
 - 有 worktree 初始化未完成（`incomplete`）的组不会提供登记/打开入口，并提示用 `pw remove <组名>` 清理重建。
 
-## 安装与配置
+## 配置文件
 
-本插件作为普通本地 bundle 安装到 profile 后即生效，捆绑一个 Host 侧 HTTP 路由和 Web Client 面板。
+根目录下的 `.worktrees/pw.config.json` 是可选的（旧 `pw` 的配置文件格式）；没有也可以直接用。
 
-`cordis.patch.yml` 的配置：
+```json
+{
+  "baseBranch": "main",
+  "branchTemplate": "feature/{date}/{name}",
+  "worktreeDir": "workspace",
+  "bases": {},
+  "groups": {}
+}
+```
 
-| 字段 | 默认值 | 含义 |
-| --- | --- | --- |
-| `root` | `C:\Users\Admin\IdeaProjects` | 发现子仓库的根目录；`pw` 位于 `<root>\.worktrees\pw.mjs`，配置位于 `<root>\.worktrees\pw.config.json` |
+- 不设置时默认 `baseBranch=main`、`branchTemplate=feature/{date}/{name}`、`worktreeDir=workspace`。
+- 插件不修改这个文件；`pw add` 的组目录为 `<root>/.worktrees/<worktreeDir>/<组名>/<repo>/`。
+- 创建 worktree 固定调用随包的 `vendor/pw.mjs`：`pw add <组名> --repos ... --branch-by-repo ... --base-by-repo ...`（带 `--dry-run` 预检）。
 
-插件不修改 `pw.config.json`，也不越过 `pw` 做写入：创建 worktree 固定调用 `pw add <组名> --repos ... --branch-by-repo ... --base-by-repo ...`。
+## 独立使用 pw CLI
+
+随包还提供 `pw` 命令（原 `pw` 批量 git worktree 工具）。它用 `--root` 或 `PW_ROOT` 指定仓库根：
+
+```sh
+# 已全局安装本包后
+pw --root D:/repos repos
+pw --root D:/repos add demo --repos alpha,beta --branch-by-repo "alpha=feature/a,beta=feature/b" --base-by-repo "alpha=main,beta=main"
+pw --root D:/repos list
+pw --root D:/repos status demo
+pw --root D:/repos remove demo
+
+# 或者
+PW_ROOT=D:/repos pw add demo --repos alpha,beta
+```
+
+不指定 `--root` / `PW_ROOT` 时保留旧布局：`pw` 脚本必须位于 `<root>/.worktrees/pw.mjs`，根目录取脚本上一级。
 
 ## Host API
 
@@ -40,12 +83,12 @@
 
 | 路由 | 方法 | 作用 |
 | --- | --- | --- |
-| `/dsh-pw-workspace/api/state` | GET | 返回仓库、pw 工作区组、全部 DSH 工作区 |
-| `/dsh-pw-workspace/api/create` | POST | 启动异步 `pw add` 任务：`{ name, repos, branchByRepo, baseByRepo }` |
+| `/dsh-pw-workspace/api/state?root=<绝对路径>` | GET | 返回仓库、pw 工作区组、全部 DSH 工作区 |
+| `/dsh-pw-workspace/api/create` | POST | 启动异步 `pw add` 任务：`{ root, name, repos, branchByRepo, baseByRepo }` |
 | `/dsh-pw-workspace/api/job?id=<id>` | GET | 轮询任务状态、阶段、日志和结果 |
-| `/dsh-pw-workspace/api/register` | POST | 把一个已存在的 pw 组目录登记为 DSH 工作区：`{ name }` |
+| `/dsh-pw-workspace/api/register` | POST | 把一个已存在的 pw 组目录登记为 DSH 工作区：`{ root, name }` |
 
-Host 侧通过 `ctx.workspaceRegistry.create(path, title)` 登记工作区，既有的 `workspaceController.follow` 订阅会收到更新。
+`root` 必须是绝对路径且为已存在的文件夹；缺失或非法会得到 HTTP 400。Host 侧通过 `ctx.workspaceRegistry.create(path, title)` 登记工作区，既有的 `workspaceController.follow` 订阅会收到更新。
 
 ## 已知限制
 
@@ -54,7 +97,7 @@ Host 侧通过 `ctx.workspaceRegistry.create(path, title)` 登记工作区，既
 - 创建前不做 `git fetch`（与 `pw` 一致）；要基于最新远端分支，请先在源仓库 fetch。
 - 一个组里每个仓库一个 worktree；同一仓库的多个分支需要建多个组。
 - 不会自动创建会话；点击「打开并新建会话」由 DSH 打开该工作区的空白新会话（第一条消息提交后成为正式会话）。
-- 暂不支持在面板里移除 pw 组；继续使用 `pw remove <组名>`（会保留分支）。
+- 暂不支持在面板里移除 pw 组；继续用 `pw remove <组名>`（会保留分支）。
 - `pw add` 的 10 分钟超时只终止直接子进程；极少数情况下旧 git 子进程可能仍在运行，此时请稍后再试或检查 `pw list`。
 - 由 pw 建出的组目录本身不是 git 仓库：DSH 内置的 worktree 工具/变更请求面板在这里不适用；本面板的创建、列表不依赖它们。
 
@@ -70,8 +113,9 @@ npm run check     # node --check index.js
 目录：
 
 ```text
-index.js              Host 入口：路由、任务、Dsh workspace 登记
+index.js              Host 入口：路由、任务、DSH workspace 登记
 lib/pw.js             只读 git/pw 状态读取与参数校验/拼装
+vendor/pw.mjs         随包分发的 pw CLI（支持 --root / PW_ROOT）
 src/client/index.jsx  Client 入口：locale、main panel、左侧 panellist icon
 src/client/page.jsx   面板组件
 src/client/logic.js   纯逻辑（分支判定、模板、名称校验）
@@ -79,3 +123,5 @@ src/client/api.js     同源 API 封装
 src/client/styles.css 主题 token 样式
 client.js             构建产物
 ```
+
+发布步骤与插件市场条目录入见 [RELEASING.md](./RELEASING.md)。
