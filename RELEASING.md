@@ -1,6 +1,6 @@
 # 发布到 DSH 插件市场
 
-目标仓库：`https://github.com/zhanglinlu/dsh-pw-workspace`；npm 包名：`dsh-pw-workspace`。
+目标仓库：`https://github.com/zhanglinlu/dsh-pw-workspace`（已创建并推送）；npm 包名：`dsh-pw-workspace`。
 
 ## 1. 前置检查
 
@@ -14,13 +14,12 @@ npm pack --dry-run        # 查看实际会发布哪些文件；prepack 会重�
 
 发布前必须让 `git status` 干净，并确认 `package.json` 的 `repository.url` 就是这个公开仓库。
 
-## 2. 建立公开 GitHub 仓库并推送
+## 2. 公开 GitHub 仓库
 
-在 GitHub 建一个公开仓库 `zhanglinlu/dsh-pw-workspace`（不要勾选 README / .gitignore / LICENSE，本地已有），并加 topic `dsh-plugin`。
+`zhanglinlu/dsh-pw-workspace` 已创建（公开），`origin` 已配置并推送 `main`，topic 已加 `dsh-plugin`（另有 `deepseek-harness`、`git`、`worktree`）。之后推送：
 
 ```powershell
-git remote add origin https://github.com/zhanglinlu/dsh-pw-workspace.git
-git push -u origin main
+git push origin main
 ```
 
 清单要求仓库创建满 1 天，提交 awesome-dsh-plugin 前先等待满足。
