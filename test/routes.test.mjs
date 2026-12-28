@@ -47,6 +47,7 @@ function makeResponse() {
 function makeFakeContext() {
   const routes = new Map();
   const workspaces = [];
+  const directories = new Map();
   let nextId = 1;
   const ctx = {
     webServer: {
@@ -57,15 +58,22 @@ function makeFakeContext() {
     },
     workspaceRegistry: {
       list: () => workspaces,
+      environments: {
+        mainDirectory: (id) => directories.get(id),
+      },
       create: async (dir, title) => {
-        let workspace = workspaces.find((item) => path.resolve(item.path) === path.resolve(dir));
+        let workspace = workspaces.find(
+          (item) => path.resolve(directories.get(item.defaultEnvironmentId)) === path.resolve(dir),
+        );
         if (workspace === undefined) {
+          const id = nextId++;
           workspace = {
-            id: `ws-${nextId++}`,
+            id: `ws-${id}`,
             title: title ?? path.basename(dir),
-            path: dir,
+            defaultEnvironmentId: `env-${id}`,
             sessionIds: [],
           };
+          directories.set(workspace.defaultEnvironmentId, dir);
           workspaces.push(workspace);
         }
         return workspace;
@@ -174,6 +182,8 @@ test("state -> create job -> register flow on a temporary pw root", async (t) =>
   assert.equal(job.state, "done", job.error ?? JSON.stringify(job));
   assert.equal(job.result.name, "demo");
   assert.equal(job.result.workspace.created, true);
+  assert.equal("path" in fake.workspaces[0], false);
+  assert.ok(fake.workspaces[0].defaultEnvironmentId);
   assert.ok(fs.existsSync(path.join(job.result.path, "alpha", ".git")));
 
   const after = await fake.call(stateUrl);

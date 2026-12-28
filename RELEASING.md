@@ -37,7 +37,7 @@ npm view dsh-pw-workspace dist-tags.latest dist.tarball
 用干净 profile 实装验证（刚发布不足 24 小时时写精确版本）：
 
 ```powershell
-dsh plugin --profile web add dsh-pw-workspace@0.1.0
+dsh plugin --profile web add dsh-pw-workspace@0.1.1
 # 在桌面端：Plugins → Add plugin → dsh-pw-workspace → Install
 ```
 
@@ -70,7 +70,7 @@ icon: https://raw.githubusercontent.com/zhanglinlu/dsh-pw-workspace/main/assets/
 
 DSH 自带的是自定义索引：用户要打开 **Plugins → 实验性插件 → 自定义插件索引**，再在「发现」里添加索引源 URL。把 `market/index.template.json` 的
 `__PUBLISH_TIMESTAMP__` 换成 npm 发布时刻的 Unix 秒，把文件名放到自己的静态站点（例如
-`https://cdn.jsdelivr.net/npm/dsh-pw-workspace@0.1.0/market/index.json` 或 GitHub Pages），并让 `icon` 指向可访问的 PNG。
+`https://cdn.jsdelivr.net/npm/dsh-pw-workspace@0.1.1/market/index.json` 或 GitHub Pages），并让 `icon` 指向可访问的 PNG。
 
 ## 6. 发布后检查
 

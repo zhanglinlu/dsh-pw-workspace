@@ -1,6 +1,6 @@
 {
   "name": "dsh-pw-workspace",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "type": "module",
   "description": "Visual pw worktree groups: multi-select repositories, choose branches, create pw worktrees, and register the group folder as a DSH workspace.",
   "license": "MIT",
@@ -19,7 +19,7 @@
     "worktree"
   ],
   "engines": {
-    "dsh": "^0.3.0-rc.5"
+    "dsh": "^0.3.0-rc.5 || ^0.4.0-rc.1"
   },
   "bin": {
     "pw": "./vendor/pw.mjs"

@@ -13,6 +13,7 @@ import {
   readPwConfig,
   renderTemplate,
   validateCreateRequest,
+  workspaceDirectory,
 } from "../lib/pw.js";
 import { previewBranch } from "../src/client/logic.js";
 
@@ -197,8 +198,12 @@ test("collectState scans repos, worktrees and links a matching DSH workspace", a
   const groupPath = path.join(root, ".worktrees", "workspace", "group-1");
   const registry = {
     list: () => [
-      { id: "ws-1", title: "group-1", path: groupPath, sessionIds: ["s1", "s2"] },
+      { id: "ws-1", title: "group-1", defaultEnvironmentId: "env-1", sessionIds: ["s1", "s2"] },
+      { id: "ws-2", title: "same directory", defaultEnvironmentId: "env-2", sessionIds: [] },
     ],
+    environments: {
+      mainDirectory: (id) => ({ "env-1": groupPath, "env-2": groupPath })[id],
+    },
   };
   const state = await collectState(root, config, registry);
 
@@ -218,6 +223,19 @@ test("collectState scans repos, worktrees and links a matching DSH workspace", a
   ]);
   assert.equal(state.groups[0].workspace.workspaceId, "ws-1");
   assert.equal(state.groups[0].workspace.sessionCount, 2);
-  assert.equal(state.workspaces.length, 1);
+  assert.equal(state.workspaces.length, 2);
   assert.equal(state.worktreeBase, path.join(root, ".worktrees", "workspace"));
+});
+
+test("workspaceDirectory reads DSH 0.4 environments and keeps the 0.3 path shape", () => {
+  const environments = {
+    mainDirectory(id) {
+      assert.equal(id, "env-1");
+      return "/repo/main";
+    },
+  };
+  assert.equal(workspaceDirectory({ environments }, { defaultEnvironmentId: "env-1" }), "/repo/main");
+  assert.equal(workspaceDirectory({}, { path: "/repo/legacy" }), "/repo/legacy");
+  assert.throws(() => workspaceDirectory({}, { id: "missing" }), /主目录/u);
+  assert.throws(() => workspaceDirectory({}, { defaultEnvironmentId: "env-1" }), /mainDirectory/u);
 });

@@ -23,6 +23,7 @@ import {
   pathKey,
   readPwConfig,
   validateCreateRequest,
+  workspaceDirectory,
   worktreeBaseOf,
 } from "./lib/pw.js";
 
@@ -218,7 +219,10 @@ export function apply(ctx, config) {
       job.phase = "workspace";
       const alreadyRegistered = ctx.workspaceRegistry
         .list()
-        .some((workspace) => pathKey(workspace.path) === pathKey(prepared.groupPath));
+        .some(
+          (workspace) =>
+            pathKey(workspaceDirectory(ctx.workspaceRegistry, workspace)) === pathKey(prepared.groupPath),
+        );
       let workspace;
       try {
         const entity = await ctx.workspaceRegistry.create(prepared.groupPath, prepared.name);

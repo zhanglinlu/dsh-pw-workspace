@@ -16,7 +16,7 @@
 
 ## 安装
 
-要求 DSH `^0.3.0-rc.5`（见 `package.json` 的 `engines.dsh`）。
+要求 DSH `^0.3.0-rc.5 || ^0.4.0-rc.1`（见 `package.json` 的 `engines.dsh`）。DSH 0.4 起使用工作区环境模型，插件会从 `workspaceRegistry.environments.mainDirectory()` 读取工作区目录，同时保留对 0.3 `workspace.path` 的兼容读取。
 
 - **DSH Desktop / Web UI**：打开 **Plugins → Add plugin**，输入 `dsh-pw-workspace`，点 Install，再 Enable。
 - **CLI（`dsh web`）**：
@@ -27,7 +27,7 @@
 
 首次打开面板会要求选择一个**仓库根目录**：一个包含多个 git 仓库的普通文件夹（它本身不需要是 git 仓库）。插件只扫描它下面一层的仓库。选择结果保存在当前浏览器的 `localStorage`，之后可用顶部的「切换根目录」修改。
 
-> 在 `dsh plugin add` 里刚发布的版本可能因 pnpm 的发布龄策略不被自动选中；需要立刻测试自己的版本时写精确版本，例如 `dsh-pw-workspace@0.1.0`。
+> 在 `dsh plugin add` 里刚发布的版本可能因 pnpm 的发布龄策略不被自动选中；需要立刻测试自己的版本时写精确版本，例如 `dsh-pw-workspace@0.1.1`。
 
 ## 页面行为
 
@@ -88,7 +88,7 @@ PW_ROOT=D:/repos pw add demo --repos alpha,beta
 | `/dsh-pw-workspace/api/job?id=<id>` | GET | 轮询任务状态、阶段、日志和结果 |
 | `/dsh-pw-workspace/api/register` | POST | 把一个已存在的 pw 组目录登记为 DSH 工作区：`{ root, name }` |
 
-`root` 必须是绝对路径且为已存在的文件夹；缺失或非法会得到 HTTP 400。Host 侧通过 `ctx.workspaceRegistry.create(path, title)` 登记工作区，既有的 `workspaceController.follow` 订阅会收到更新。
+`root` 必须是绝对路径且为已存在的文件夹；缺失或非法会得到 HTTP 400。Host 侧通过 `ctx.workspaceRegistry.create(path, title)` 登记工作区，既有的 `workspaceController.follow` 订阅会收到更新。DSH 0.4 的工作区目录保存在默认环境中（`workspaceRegistry.environments.mainDirectory(workspace.defaultEnvironmentId)`），0.3 直接读取 `workspace.path`。
 
 ## 已知限制
 
