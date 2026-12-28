@@ -103,6 +103,65 @@ export function commonBranches(repos) {
   return candidateBranches(first).filter((branch) => restSets.every((set) => set.has(branch)));
 }
 
+/**
+ * Score one query token against a branch name.
+ * Exact, prefix, and contiguous substring matches rank above in-order
+ * subsequence matches, so "mstr" still finds "master".
+ */
+export function fuzzyBranchScore(branch, query) {
+  const name = String(branch ?? "").toLowerCase();
+  const needle = String(query ?? "").trim().toLowerCase();
+  if (needle === "") return 0;
+  if (name === needle) return 100000;
+  const at = name.indexOf(needle);
+  if (at !== -1) {
+    const boundary = at === 0 || /[\/._-]/.test(name[at - 1]);
+    return 20000 + (at === 0 ? 5000 : boundary ? 2000 : 0) - at * 20 - (name.length - needle.length);
+  }
+  let from = 0;
+  let previous = -1;
+  let first = -1;
+  let streak = 0;
+  let bonus = 0;
+  for (const character of needle) {
+    const found = name.indexOf(character, from);
+    if (found === -1) return null;
+    if (first === -1) first = found;
+    if (found === previous + 1) {
+      streak += 1;
+      bonus += streak * 8;
+    } else {
+      streak = 0;
+    }
+    if (found === 0 || /[\/._-]/.test(name[found - 1])) bonus += 4;
+    previous = found;
+    from = found + 1;
+  }
+  return Math.max(1, 1000 + bonus - (previous - first + 1 - [...needle].length));
+}
+
+/**
+ * Filter and rank branch candidates for a combobox query.
+ * Every whitespace-separated token must match; case is ignored.
+ */
+export function filterBranchCandidates(branches, query) {
+  const unique = [...new Set((branches ?? []).map((branch) => String(branch)))];
+  const tokens = String(query ?? "").trim().toLowerCase().split(/\s+/).filter(Boolean);
+  if (tokens.length === 0) return unique;
+  const ranked = [];
+  unique.forEach((branch, index) => {
+    let total = 0;
+    for (const token of tokens) {
+      const score = fuzzyBranchScore(branch, token);
+      if (score === null) return;
+      total += score;
+    }
+    ranked.push({ branch, index, score: total });
+  });
+  ranked.sort((left, right) => right.score - left.score || left.index - right.index);
+  return ranked.map((entry) => entry.branch);
+}
+
 /** Client-side name check matching pw's validateName rules; null means valid. */
 export function validateName(value) {
   const name = String(value ?? "").trim();

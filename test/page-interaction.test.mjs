@@ -208,6 +208,30 @@ test("the page uses the saved root, selects a repo, retries a failed poll, and s
   assert.equal(createButton().disabled, false, "create is enabled after name and repo are set");
   assert.match(container.textContent, /distribution-core/u);
 
+  const branchBox = container.querySelector('input[id^="dspw-unified-branch-"]');
+  assert.ok(branchBox, "the unified target branch is a combobox");
+  assert.equal(branchBox.getAttribute("role"), "combobox");
+  await act(async () => {
+    branchBox.closest(".dspw-combo").querySelector(".dspw-combo-toggle").click();
+  });
+  assert.deepEqual(
+    [...container.querySelectorAll('[role="option"]')].map((option) => option.textContent),
+    ["daily", "master"],
+    "the unified dropdown lists branches from the selected repositories",
+  );
+  await act(async () => {
+    setInput(branchBox, "mstr");
+  });
+  assert.deepEqual(
+    [...container.querySelectorAll('[role="option"]')].map((option) => option.textContent),
+    ["master"],
+    "typing filters the page-level branch dropdown",
+  );
+  await act(async () => {
+    setInput(branchBox, "");
+    branchBox.dispatchEvent(new dom.window.KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+  });
+
   await act(async () => {
     createButton().click();
   });

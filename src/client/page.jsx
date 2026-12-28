@@ -1,6 +1,7 @@
 import React from "react";
 import css from "./styles.css";
 import { createJob, getJob, getState, registerGroup } from "./api.js";
+import { BranchCombobox } from "./BranchCombobox.jsx";
 import {
   candidateBranches,
   commonBranches,
@@ -348,6 +349,10 @@ export function PwWorkspacesPage({ ctx, t, initialData = null }) {
   const effectiveUnifiedBranch = unifiedBranch.trim() || templateBranch;
   const baseSourceFallback = data?.config?.baseBranch ?? "";
   const effectiveUnifiedSource = (unifiedSource.trim() || baseSourceFallback).trim();
+  const unifiedBranchOptions = [
+    ...new Set(selectedRepos.flatMap((repo) => candidateBranches(repo))),
+  ].sort((left, right) => left.localeCompare(right));
+  const unifiedSourceOptions = commonBranches(selectedRepos);
 
   const branchFor = (repo) =>
     branchMode === "unified" ? effectiveUnifiedBranch : (perRepoBranch[repo.name] ?? "").trim();
@@ -811,14 +816,13 @@ export function PwWorkspacesPage({ ctx, t, initialData = null }) {
                         <label className="dspw-label" htmlFor={`dspw-unified-branch-${uid}`}>
                           {t("branchNameLabel")}
                         </label>
-                        <input
+                        <BranchCombobox
                           id={`dspw-unified-branch-${uid}`}
-                          className="dspw-input dspw-input-wide"
                           value={unifiedBranch}
-                          onChange={(event) => setUnifiedBranch(event.target.value)}
+                          onChange={setUnifiedBranch}
+                          options={unifiedBranchOptions}
                           placeholder={templateBranch || t("branchPlaceholder")}
-                          autoComplete="off"
-                          spellCheck={false}
+                          t={t}
                         />
                         <p className="dspw-hint">{t("branchHint")}</p>
                         {trimmedName !== "" && unifiedBranch.trim() === "" ? (
@@ -832,21 +836,14 @@ export function PwWorkspacesPage({ ctx, t, initialData = null }) {
                         <label className="dspw-label" htmlFor={`dspw-unified-source-${uid}`}>
                           {t("sourceLabel")}
                         </label>
-                        <input
+                        <BranchCombobox
                           id={`dspw-unified-source-${uid}`}
-                          className="dspw-input dspw-input-wide"
-                          list={`dspw-common-sources-${uid}`}
                           value={unifiedSource}
-                          onChange={(event) => setUnifiedSource(event.target.value)}
+                          onChange={setUnifiedSource}
+                          options={unifiedSourceOptions}
                           placeholder={baseSourceFallback || t("sourcePlaceholder")}
-                          autoComplete="off"
-                          spellCheck={false}
+                          t={t}
                         />
-                        <datalist id={`dspw-common-sources-${uid}`}>
-                          {commonBranches(selectedRepos).map((branch) => (
-                            <option key={branch} value={branch} />
-                          ))}
-                        </datalist>
                         <p className="dspw-hint">{t("sourceHint")}</p>
                       </div>
                     ) : null}
@@ -871,7 +868,8 @@ export function PwWorkspacesPage({ ctx, t, initialData = null }) {
                           <span>{t("previewSource")}</span>
                         </div>
                         {previews.map((item, index) => {
-                          const listId = `dspw-branches-${uid}-${index}`;
+                          const branchFieldId = `dspw-plan-branch-${uid}-${index}`;
+                          const sourceFieldId = `dspw-plan-source-${uid}-${index}`;
                           const statusId = `dspw-plan-status-${uid}-${index}`;
                           const invalid = previewHasError(item.preview);
                           return (
@@ -880,22 +878,21 @@ export function PwWorkspacesPage({ ctx, t, initialData = null }) {
                               <div className="dspw-plan-cell">
                                 <span className="dspw-cell-label">{t("previewBranch")}</span>
                                 {branchMode === "perRepo" ? (
-                                  <input
-                                    className="dspw-input"
-                                    list={listId}
+                                  <BranchCombobox
+                                    id={branchFieldId}
                                     value={item.branch}
-                                    onChange={(event) =>
+                                    onChange={(nextValue) =>
                                       setPerRepoBranch((previous) => ({
                                         ...previous,
-                                        [item.repo.name]: event.target.value,
+                                        [item.repo.name]: nextValue,
                                       }))
                                     }
-                                    aria-label={`${t("branchNameLabel")}：${item.repo.name}`}
-                                    aria-invalid={invalid}
-                                    aria-describedby={statusId}
+                                    options={candidateBranches(item.repo)}
+                                    ariaLabel={`${t("branchNameLabel")}：${item.repo.name}`}
+                                    ariaInvalid={invalid}
+                                    ariaDescribedBy={statusId}
                                     placeholder={t("branchPlaceholder")}
-                                    autoComplete="off"
-                                    spellCheck={false}
+                                    t={t}
                                   />
                                 ) : (
                                   <span className="dspw-mono dspw-readonly">{item.branch || "—"}</span>
@@ -904,31 +901,25 @@ export function PwWorkspacesPage({ ctx, t, initialData = null }) {
                               <div className="dspw-plan-cell">
                                 <span className="dspw-cell-label">{t("previewSource")}</span>
                                 {sourceMode === "perRepo" ? (
-                                  <input
-                                    className="dspw-input"
-                                    list={listId}
+                                  <BranchCombobox
+                                    id={sourceFieldId}
                                     value={perRepoSource[item.repo.name] ?? ""}
-                                    onChange={(event) =>
+                                    onChange={(nextValue) =>
                                       setPerRepoSource((previous) => ({
                                         ...previous,
-                                        [item.repo.name]: event.target.value,
+                                        [item.repo.name]: nextValue,
                                       }))
                                     }
-                                    aria-label={`${t("sourceLabel")}：${item.repo.name}`}
-                                    aria-invalid={invalid}
-                                    aria-describedby={statusId}
+                                    options={candidateBranches(item.repo)}
+                                    ariaLabel={`${t("sourceLabel")}：${item.repo.name}`}
+                                    ariaInvalid={invalid}
+                                    ariaDescribedBy={statusId}
                                     placeholder={item.repo.defaultBase || t("sourcePlaceholder")}
-                                    autoComplete="off"
-                                    spellCheck={false}
+                                    t={t}
                                   />
                                 ) : (
                                   <span className="dspw-mono dspw-readonly">{item.source}</span>
                                 )}
-                                <datalist id={listId}>
-                                  {candidateBranches(item.repo).map((branch) => (
-                                    <option key={branch} value={branch} />
-                                  ))}
-                                </datalist>
                               </div>
                               <p className="dspw-plan-status" id={statusId}>
                                 {previewMessage(item)}

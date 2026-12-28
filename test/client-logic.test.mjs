@@ -4,6 +4,8 @@ import {
   candidateBranches,
   commonBranches,
   defaultBranchName,
+  filterBranchCandidates,
+  fuzzyBranchScore,
   isValidBranchName,
   resolveSourceLabel,
   sourceExists,
@@ -20,6 +22,27 @@ test("candidateBranches merges local and origin names without duplicates", () =>
 test("commonBranches intersects all selected repos", () => {
   assert.deepEqual(commonBranches([repoA, repoB]), ["feat/shared", "main"]);
   assert.deepEqual(commonBranches([]), []);
+});
+
+test("filterBranchCandidates fuzzy-matches names and ranks direct matches first", () => {
+  const branches = ["main", "master", "feature/payments", "fix/payment-timeout", "payments/api", "main"];
+  assert.deepEqual(filterBranchCandidates(branches, ""), [
+    "main",
+    "master",
+    "feature/payments",
+    "fix/payment-timeout",
+    "payments/api",
+  ]);
+  assert.deepEqual(filterBranchCandidates(branches, "  MSTR  "), ["master"]);
+  assert.deepEqual(filterBranchCandidates(branches, "feat pay"), ["feature/payments"]);
+  assert.deepEqual(
+    filterBranchCandidates(branches, "pay").slice(0, 3),
+    ["payments/api", "fix/payment-timeout", "feature/payments"],
+    "prefix matches outrank later or boundary matches",
+  );
+  assert.deepEqual(filterBranchCandidates(branches, "zzzz"), []);
+  assert.equal(fuzzyBranchScore("master", "mstr") > 0, true);
+  assert.equal(fuzzyBranchScore("master", "zzzz"), null);
 });
 
 test("source resolution follows local first, then origin", () => {

@@ -21,7 +21,7 @@
       "metadata": { "category": "git" },
       "versions": [
         {
-          "version": "0.1.1",
+          "version": "0.2.0",
           "publishTimestamp": "__PUBLISH_TIMESTAMP__",
           "source": { "type": "npm" },
           "engines": { "dsh": "^0.3.0-rc.5 || ^0.4.0-rc.1" }
