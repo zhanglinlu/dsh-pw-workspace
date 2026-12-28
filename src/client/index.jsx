@@ -115,6 +115,20 @@ const zh = {
   registering: "登记中…",
   allWorkspaces: "全部 DSH 工作区（{n}）",
   allWorkspacesEmpty: "还没有 DSH 工作区。",
+  deleteWorkspace: "删除工作区",
+  deleteWorkspaceAria: "删除工作区：{name}",
+  deletePwDesc:
+    "将移除工作区“{name}”的 DSH 登记，并调用 pw remove 删除该组的 worktree 目录。未提交的改动会丢失；分支和会话记录会保留。",
+  deletePwUnregisteredDesc:
+    "pw 组“{name}”尚未登记为 DSH 工作区。将调用 pw remove 删除该组的 worktree 目录；未提交的改动会丢失，分支和会话记录会保留。",
+  deleteRegistrationDesc:
+    "将把“{name}”从 DSH 工作区列表移除。目录、worktree、分支和会话记录会保留，原会话会显示在“未分组”下。",
+  deleteForceLabel: "强制删除 worktree（丢弃其中未提交的改动）",
+  deleteConfirm: "确认删除",
+  cancel: "取消",
+  deleting: "正在删除…",
+  deletedPwNotice: "已删除 pw 工作区“{name}”及 worktree 目录",
+  deletedWorkspaceNotice: "已移除 DSH 工作区“{name}”",
 };
 
 const en = {
@@ -229,6 +243,20 @@ const en = {
   registering: "Registering…",
   allWorkspaces: "All DSH workspaces ({n})",
   allWorkspacesEmpty: "No DSH workspaces yet.",
+  deleteWorkspace: "Delete workspace",
+  deleteWorkspaceAria: "Delete workspace: {name}",
+  deletePwDesc:
+    "This removes the DSH registration for “{name}” and calls pw remove to delete this group's worktree directories. Uncommitted changes in those worktrees will be lost; branches and session logs will be kept.",
+  deletePwUnregisteredDesc:
+    "pw group “{name}” is not registered as a DSH workspace yet. pw remove will delete its worktree directories; uncommitted changes will be lost, while branches and session logs will be kept.",
+  deleteRegistrationDesc:
+    "This removes “{name}” from the DSH workspace list. Directories, worktrees, branches, and session logs will be kept; its sessions will appear under Ungrouped.",
+  deleteForceLabel: "Force delete worktrees (discard uncommitted changes inside them)",
+  deleteConfirm: "Delete",
+  cancel: "Cancel",
+  deleting: "Deleting…",
+  deletedPwNotice: "Deleted pw workspace “{name}” and its worktree directories",
+  deletedWorkspaceNotice: "Removed DSH workspace “{name}”",
 };
 
 /** The sidebar entry glyph: one shared stem branching into three checkouts. */

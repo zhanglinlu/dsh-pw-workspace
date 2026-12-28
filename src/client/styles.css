@@ -147,6 +147,33 @@
   background: color-mix(in srgb, var(--dsw-alias-brand-primary, #4a88c7) 14%, transparent);
 }
 
+.dspw-btn-danger {
+  border-color: var(--dsw-alias-state-error-primary, #d05858);
+  color: var(--dsw-alias-state-error-primary, #d05858);
+}
+
+.dspw-btn-danger:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--dsw-alias-state-error-primary, #d05858) 12%, transparent);
+}
+
+.dspw-btn-danger-solid {
+  border-color: var(--dsw-alias-state-error-primary, #d05858);
+  background: var(--dsw-alias-state-error-primary, #d05858);
+  color: #fff;
+  font-weight: 600;
+}
+
+.dspw-btn-danger-solid:hover:not(:disabled) {
+  filter: brightness(1.08);
+}
+
+.dspw-btn-small {
+  min-height: 24px;
+  padding: 2px 7px;
+  font-size: 11px;
+  line-height: 16px;
+}
+
 .dspw-btn-quiet {
   border-color: transparent;
   color: var(--dsw-alias-label-secondary, #b6b8bb);
@@ -1007,6 +1034,15 @@
 
 .dspw-all-item {
   display: flex;
+  flex-direction: row;
+  align-items: flex-start;
+  gap: 8px;
+  min-width: 0;
+}
+
+.dspw-all-copy {
+  display: flex;
+  flex: 1;
   flex-direction: column;
   gap: 1px;
   min-width: 0;
@@ -1028,6 +1064,74 @@
   color: var(--dsw-alias-label-secondary, #b6b8bb);
   font-size: 11px;
   line-height: 16px;
+}
+
+/* ---------- delete dialog ---------- */
+
+.dspw-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(0, 0, 0, 0.55);
+}
+
+.dspw-modal {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: min(100%, 500px);
+  max-height: calc(100vh - 32px);
+  padding: 18px;
+  overflow-y: auto;
+  border: 1px solid var(--dsw-alias-border-l2, #4a4d53);
+  border-radius: 12px;
+  background: var(--dsw-alias-bg-layer-1, #1e1f22);
+  color: var(--dsw-alias-label-primary, #ddd);
+  box-shadow: 0 16px 48px rgba(0, 0, 0, 0.42);
+}
+
+.dspw-modal-title {
+  margin: 0;
+  font-size: 16px;
+  line-height: 22px;
+  font-weight: 600;
+}
+
+.dspw-modal-desc {
+  margin: 0;
+  color: var(--dsw-alias-label-secondary, #b6b8bb);
+  font-size: 12.5px;
+  line-height: 19px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.dspw-modal-check {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  color: var(--dsw-alias-label-primary, #ddd);
+  font-size: 12px;
+  line-height: 18px;
+  cursor: pointer;
+}
+
+.dspw-modal-check input {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  margin: 2px 0 0;
+  accent-color: var(--dsw-alias-state-error-primary, #d05858);
+}
+
+.dspw-modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
 }
 
 /* ---------- narrow layouts ---------- */

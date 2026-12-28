@@ -61,6 +61,12 @@ function makeFakeContext() {
       environments: {
         mainDirectory: (id) => directories.get(id),
       },
+      delete: async (id) => {
+        const index = workspaces.findIndex((item) => item.id === id);
+        if (index === -1) return false;
+        workspaces.splice(index, 1);
+        return true;
+      },
       create: async (dir, title) => {
         let workspace = workspaces.find(
           (item) => path.resolve(directories.get(item.defaultEnvironmentId)) === path.resolve(dir),
@@ -163,6 +169,13 @@ test("state -> create job -> register flow on a temporary pw root", async (t) =>
   assert.equal(bad.status, 202);
   assert.equal(bad.json.plan.name, "demo");
 
+  const deleteWhileCreating = await fake.call("/dsh-pw-workspace/api/delete", "POST", {
+    root,
+    name: "demo",
+  });
+  assert.equal(deleteWhileCreating.status, 409, "deletion must wait for a running create job");
+  assert.equal(fake.workspaces.length, 0);
+
   const whileRunning = await fake.call("/dsh-pw-workspace/api/create", "POST", {
     root,
     name: "second",
@@ -206,4 +219,105 @@ test("state -> create job -> register flow on a temporary pw root", async (t) =>
   assert.equal(restored.status, 200);
   assert.equal(restored.json.created, true);
   assert.equal(fake.workspaces.length, 1);
+
+  const restoredId = restored.json.workspace.workspaceId;
+  const groupPath = job.result.path;
+  assert.ok(git(path.join(root, "alpha"), ["branch", "--list", "feature/new"]).includes("feature/new"));
+  const deleted = await fake.call("/dsh-pw-workspace/api/delete", "POST", {
+    root,
+    name: "demo",
+    workspaceId: restoredId,
+  });
+  assert.equal(deleted.status, 200);
+  assert.equal(deleted.json.removedWorktrees, true);
+  assert.equal(deleted.json.removedWorkspace, true);
+  assert.equal(fs.existsSync(groupPath), false, "the pw worktree directory is deleted");
+  assert.ok(
+    git(path.join(root, "alpha"), ["branch", "--list", "feature/new"]).includes("feature/new"),
+    "the git branch is kept",
+  );
+  assert.equal(fake.workspaces.length, 0);
+  const afterDelete = await fake.call(stateUrl);
+  assert.equal(afterDelete.json.groups.length, 0);
+  assert.equal(afterDelete.json.workspaces.length, 0);
+
+  // A plain DSH workspace is not a pw group: deletion only removes its registration.
+  const plainPath = path.join(root, "plain-workspace");
+  fs.mkdirSync(plainPath, { recursive: true });
+  const marker = path.join(plainPath, "keep-me.txt");
+  fs.writeFileSync(marker, "keep", "utf8");
+  const plain = await fake.ctx.workspaceRegistry.create(plainPath, "plain");
+  assert.equal(fake.workspaces.length, 1);
+  const plainDelete = await fake.call("/dsh-pw-workspace/api/delete", "POST", {
+    root,
+    workspaceId: plain.id,
+  });
+  assert.equal(plainDelete.status, 200);
+  assert.equal(plainDelete.json.removedWorktrees, false);
+  assert.equal(plainDelete.json.removedWorkspace, true);
+  assert.equal(fs.existsSync(marker), true, "a non-pw workspace directory is never deleted");
+  assert.equal(fake.workspaces.length, 0);
+});
+
+test("deleting a dirty pw worktree needs force and then removes its registration", async (t) => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "dsh-pw-delete-"));
+  t.after(() => {
+    fs.rmSync(root, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
+  });
+  fs.mkdirSync(path.join(root, ".worktrees", "workspace"), { recursive: true });
+  fs.writeFileSync(
+    path.join(root, ".worktrees", "pw.config.json"),
+    JSON.stringify({ worktreeDir: "workspace" }, null, 2),
+  );
+  initRepo(path.join(root, "alpha"));
+  const fake = makeFakeContext();
+  t.after(() => {
+    try {
+      fake.cleanup?.();
+    } catch {
+      // best effort for the fake context
+    }
+  });
+
+  const created = await fake.call("/dsh-pw-workspace/api/create", "POST", {
+    root,
+    name: "dirty",
+    repos: ["alpha"],
+    branchByRepo: { alpha: "feature/dirty" },
+  });
+  assert.equal(created.status, 202);
+  let job = created.json;
+  const deadline = Date.now() + 60_000;
+  while (job.state === "running" && Date.now() < deadline) {
+    await sleep(200);
+    job = (await fake.call(`/dsh-pw-workspace/api/job?id=${encodeURIComponent(job.id)}`)).json;
+  }
+  assert.equal(job.state, "done", job.error ?? JSON.stringify(job));
+  const workspaceId = job.result.workspace.workspaceId;
+  const groupPath = job.result.path;
+  fs.writeFileSync(path.join(groupPath, "alpha", "dirty.txt"), "uncommitted\n", "utf8");
+
+  const refused = await fake.call("/dsh-pw-workspace/api/delete", "POST", {
+    root,
+    name: "dirty",
+    workspaceId,
+    force: false,
+  });
+  assert.equal(refused.status, 409);
+  assert.match(refused.json.error, /删除 worktree 失败/u);
+  assert.equal(fake.workspaces.length, 1, "the registration remains after a refused worktree removal");
+  assert.equal(fs.existsSync(groupPath), true);
+
+  const forced = await fake.call("/dsh-pw-workspace/api/delete", "POST", {
+    root,
+    name: "dirty",
+    workspaceId,
+    force: true,
+  });
+  assert.equal(forced.status, 200);
+  assert.equal(forced.json.removedWorktrees, true);
+  assert.equal(forced.json.removedWorkspace, true);
+  assert.equal(fs.existsSync(groupPath), false);
+  assert.equal(fake.workspaces.length, 0);
+  assert.ok(git(path.join(root, "alpha"), ["branch", "--list", "feature/dirty"]).includes("feature/dirty"));
 });

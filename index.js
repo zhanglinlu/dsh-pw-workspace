@@ -121,6 +121,7 @@ export function apply(ctx, config) {
   let jobSeq = 0;
   let activeJobId = null;
   let createStartInFlight = false;
+  let deleteInFlight = false;
 
   const snap = (job) => ({
     id: job.id,
@@ -259,6 +260,9 @@ export function apply(ctx, config) {
     if (createStartInFlight) {
       throw new HttpError(409, "已有创建任务正在进行，请等待其完成");
     }
+    if (deleteInFlight) {
+      throw new HttpError(409, "已有删除任务正在进行，请等待其完成");
+    }
     if (activeJobId !== null) {
       const active = jobs.get(activeJobId);
       if (active !== undefined && active.state === "running") {
@@ -331,6 +335,85 @@ export function apply(ctx, config) {
     };
   }
 
+  async function deleteEntry(body) {
+    if (createStartInFlight) throw new HttpError(409, "已有创建任务正在进行，请等待其完成");
+    if (deleteInFlight) throw new HttpError(409, "已有删除任务正在进行，请等待其完成");
+    if (activeJobId !== null) {
+      const active = jobs.get(activeJobId);
+      if (active !== undefined && active.state === "running") {
+        throw new HttpError(409, "已有创建任务正在进行，请等待其完成");
+      }
+      activeJobId = null;
+    }
+    const name = typeof body?.name === "string" ? body.name.trim() : "";
+    const workspaceId = typeof body?.workspaceId === "string" ? body.workspaceId.trim() : "";
+    if (name === "" && workspaceId === "") throw new HttpError(400, "缺少工作区 ID 或 pw 组名");
+    const force = body?.force === true;
+    deleteInFlight = true;
+    try {
+      const root = resolveRoot(body?.root);
+      const configValue = await readPwConfig(root);
+      const state = await collectState(root, configValue, ctx.workspaceRegistry);
+      const group = name === "" ? undefined : state.groups.find((value) => value.name === name);
+      if (name !== "" && group === undefined) throw new HttpError(404, `未找到 pw 工作区组：${name}`);
+      if (name !== "" && workspaceId !== "" && group?.workspace?.workspaceId !== workspaceId) {
+        throw new HttpError(409, "工作区登记已发生变化，请刷新后重试");
+      }
+      if (group === undefined) {
+        const workspace = state.workspaces.find((value) => value.workspaceId === workspaceId);
+        if (workspace === undefined) throw new HttpError(404, "DSH 工作区不存在或已删除");
+        const removed = await ctx.workspaceRegistry.delete(workspaceId);
+        return {
+          ok: true,
+          name: workspace.title,
+          workspaceId,
+          path: workspace.path,
+          removedWorktrees: false,
+          removedWorkspace: removed,
+          warning: null,
+        };
+      }
+
+      // Remove the worktrees first: if git refuses (for example, a dirty
+      // worktree without --force), the DSH registration stays usable for a
+      // retry. Then drop the registration while keeping its session logs.
+      const remove = await runPw(root, ["remove", group.name, ...(force ? ["--force"] : [])], 120_000);
+      if (remove.timedOut) {
+        throw new HttpError(504, `pw remove 超时；请检查 ${group.path} 是否仍有 worktree，稍后刷新再重试。`);
+      }
+      if (remove.code !== 0 && remove.code !== 3) {
+        const detail = `${remove.stderr ?? ""}\n${remove.stdout ?? ""}`.trim();
+        throw new HttpError(409, `删除 worktree 失败：${detail === "" ? `pw 退出码 ${remove.code}` : tail(detail, 4000)}`);
+      }
+
+      let warning =
+        remove.code === 3
+          ? `worktree 已移除，但组目录未能删除：${group.path}。请关闭占用该目录的程序后手动删除该目录。`
+          : null;
+      const targetWorkspaceId = group.workspace?.workspaceId ?? null;
+      let removedWorkspace = false;
+      if (targetWorkspaceId !== null) {
+        try {
+          removedWorkspace = await ctx.workspaceRegistry.delete(targetWorkspaceId);
+        } catch (error) {
+          const reason = error instanceof Error ? error.message : String(error);
+          warning = `${warning === null ? "" : `${warning}\n`}worktree 已删除，但移除 DSH 工作区登记失败：${reason}。请刷新后在“全部 DSH 工作区”列表重试删除该登记。`;
+        }
+      }
+      return {
+        ok: true,
+        name: group.name,
+        workspaceId: targetWorkspaceId,
+        path: group.path,
+        removedWorktrees: true,
+        removedWorkspace,
+        warning,
+      };
+    } finally {
+      deleteInFlight = false;
+    }
+  }
+
   const routes = [
     ctx.webServer.register({
       kind: "exact",
@@ -382,11 +465,20 @@ export function apply(ctx, config) {
         return respond(res, async () => registerExisting(await readJsonBody(req)));
       },
     }),
+    ctx.webServer.register({
+      kind: "exact",
+      path: `${API}/delete`,
+      handler: (req, res) => {
+        if (methodOf(req) !== "POST") return sendJson(res, 405, { error: "只支持 POST" });
+        return respond(res, async () => deleteEntry(await readJsonBody(req)));
+      },
+    }),
   ];
 
   return ctx.effect(() => () => {
     for (const dispose of routes) dispose();
     activeJobId = null;
+    deleteInFlight = false;
     jobs.clear();
   }, "dsh-pw-workspace: web routes");
 }

@@ -193,6 +193,33 @@ var styles_default = `/* dsh-pw-workspace \u2014 colors come from the host's --d
   background: color-mix(in srgb, var(--dsw-alias-brand-primary, #4a88c7) 14%, transparent);
 }
 
+.dspw-btn-danger {
+  border-color: var(--dsw-alias-state-error-primary, #d05858);
+  color: var(--dsw-alias-state-error-primary, #d05858);
+}
+
+.dspw-btn-danger:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--dsw-alias-state-error-primary, #d05858) 12%, transparent);
+}
+
+.dspw-btn-danger-solid {
+  border-color: var(--dsw-alias-state-error-primary, #d05858);
+  background: var(--dsw-alias-state-error-primary, #d05858);
+  color: #fff;
+  font-weight: 600;
+}
+
+.dspw-btn-danger-solid:hover:not(:disabled) {
+  filter: brightness(1.08);
+}
+
+.dspw-btn-small {
+  min-height: 24px;
+  padding: 2px 7px;
+  font-size: 11px;
+  line-height: 16px;
+}
+
 .dspw-btn-quiet {
   border-color: transparent;
   color: var(--dsw-alias-label-secondary, #b6b8bb);
@@ -1053,6 +1080,15 @@ var styles_default = `/* dsh-pw-workspace \u2014 colors come from the host's --d
 
 .dspw-all-item {
   display: flex;
+  flex-direction: row;
+  align-items: flex-start;
+  gap: 8px;
+  min-width: 0;
+}
+
+.dspw-all-copy {
+  display: flex;
+  flex: 1;
   flex-direction: column;
   gap: 1px;
   min-width: 0;
@@ -1074,6 +1110,74 @@ var styles_default = `/* dsh-pw-workspace \u2014 colors come from the host's --d
   color: var(--dsw-alias-label-secondary, #b6b8bb);
   font-size: 11px;
   line-height: 16px;
+}
+
+/* ---------- delete dialog ---------- */
+
+.dspw-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(0, 0, 0, 0.55);
+}
+
+.dspw-modal {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: min(100%, 500px);
+  max-height: calc(100vh - 32px);
+  padding: 18px;
+  overflow-y: auto;
+  border: 1px solid var(--dsw-alias-border-l2, #4a4d53);
+  border-radius: 12px;
+  background: var(--dsw-alias-bg-layer-1, #1e1f22);
+  color: var(--dsw-alias-label-primary, #ddd);
+  box-shadow: 0 16px 48px rgba(0, 0, 0, 0.42);
+}
+
+.dspw-modal-title {
+  margin: 0;
+  font-size: 16px;
+  line-height: 22px;
+  font-weight: 600;
+}
+
+.dspw-modal-desc {
+  margin: 0;
+  color: var(--dsw-alias-label-secondary, #b6b8bb);
+  font-size: 12.5px;
+  line-height: 19px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.dspw-modal-check {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  color: var(--dsw-alias-label-primary, #ddd);
+  font-size: 12px;
+  line-height: 18px;
+  cursor: pointer;
+}
+
+.dspw-modal-check input {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  margin: 2px 0 0;
+  accent-color: var(--dsw-alias-state-error-primary, #d05858);
+}
+
+.dspw-modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
 }
 
 /* ---------- narrow layouts ---------- */
@@ -1159,6 +1263,13 @@ function registerGroup(root, name) {
     method: "POST",
     headers: { "content-type": "application/json" },
     body: JSON.stringify({ root, name })
+  });
+}
+function deleteWorkspace(root, target) {
+  return call("/delete", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ ...target, root })
   });
 }
 
@@ -1555,7 +1666,9 @@ function PwWorkspacesPage({ ctx, t, initialData = null }) {
   const [notice, setNotice] = import_react2.default.useState(null);
   const [actionError, setActionError] = import_react2.default.useState(null);
   const [pendingAction, setPendingAction] = import_react2.default.useState("");
+  const [deleteDialog, setDeleteDialog] = import_react2.default.useState(null);
   const noticeRef = import_react2.default.useRef(null);
+  const deleteCancelRef = import_react2.default.useRef(null);
   const uid = import_react2.default.useId().replace(/[^a-zA-Z0-9_-]/g, "");
   const reloadSeq = import_react2.default.useRef(0);
   const reload = import_react2.default.useCallback(async () => {
@@ -1747,6 +1860,22 @@ function PwWorkspacesPage({ ctx, t, initialData = null }) {
       node.scrollIntoView({ block: "center", behavior: "smooth" });
     }
   }, [notice]);
+  const deleteDialogOpen = deleteDialog !== null;
+  import_react2.default.useEffect(() => {
+    if (!deleteDialogOpen) return void 0;
+    const previous = document.activeElement;
+    deleteCancelRef.current?.focus();
+    function handleDeleteDialogKeyDown(event) {
+      if (event.key !== "Escape") return;
+      event.preventDefault();
+      setDeleteDialog((current) => current === null || current.pending ? current : null);
+    }
+    document.addEventListener("keydown", handleDeleteDialogKeyDown);
+    return () => {
+      document.removeEventListener("keydown", handleDeleteDialogKeyDown);
+      if (previous && typeof previous.focus === "function" && previous.isConnected) previous.focus();
+    };
+  }, [deleteDialogOpen]);
   const repos = data?.repos ?? [];
   const selectedRepos = repos.filter((repo) => selected.includes(repo.name));
   const trimmedName = name.trim();
@@ -1905,6 +2034,74 @@ function PwWorkspacesPage({ ctx, t, initialData = null }) {
       setPendingAction("");
     }
   }
+  function openGroupDelete(group) {
+    if (pendingAction !== "" || busy || jobRunning) return;
+    setActionError(null);
+    setDeleteDialog({
+      groupName: group.name,
+      workspaceId: group.workspace?.workspaceId ?? null,
+      title: group.workspace?.title ?? group.name,
+      path: group.path,
+      force: false,
+      pending: false,
+      error: null
+    });
+  }
+  function openWorkspaceDelete(workspace) {
+    if (pendingAction !== "" || busy || jobRunning) return;
+    const group = data.groups.find((item) => item.workspace?.workspaceId === workspace.workspaceId) ?? null;
+    setActionError(null);
+    setDeleteDialog({
+      groupName: group?.name ?? null,
+      workspaceId: workspace.workspaceId,
+      title: workspace.title,
+      path: workspace.path,
+      force: false,
+      pending: false,
+      error: null
+    });
+  }
+  function closeDeleteDialog() {
+    setDeleteDialog((current) => current === null || current.pending ? current : null);
+  }
+  async function handleConfirmDelete() {
+    if (deleteDialog === null || deleteDialog.pending || pendingAction !== "") return;
+    const target = deleteDialog;
+    setPendingAction("delete");
+    setDeleteDialog({ ...target, pending: true, error: null });
+    setActionError(null);
+    try {
+      const result = await deleteWorkspace(root, {
+        ...target.groupName !== null ? { name: target.groupName } : {},
+        ...target.workspaceId !== null ? { workspaceId: target.workspaceId } : {},
+        force: target.force
+      });
+      setDeleteDialog(null);
+      setNotice({
+        kind: "deleted",
+        name: result?.name ?? target.title,
+        path: result?.path ?? target.path,
+        workspaceId: null,
+        removedWorktrees: result?.removedWorktrees === true,
+        warning: typeof result?.warning === "string" ? result.warning : null
+      });
+      try {
+        await reload();
+      } catch (error) {
+        setLoadError(errorMessage(error));
+      }
+    } catch (error) {
+      setDeleteDialog(
+        (current) => current === null ? null : { ...current, pending: false, error: errorMessage(error) }
+      );
+      try {
+        await reload();
+      } catch {
+      }
+    } finally {
+      setPendingAction("");
+    }
+  }
   function previewMessage(item) {
     const { preview } = item;
     switch (preview.kind) {
@@ -1925,6 +2122,14 @@ function PwWorkspacesPage({ ctx, t, initialData = null }) {
         return t("planMissingBase", { base: preview.base });
       default:
         return t("planMissingBranch");
+    }
+  }
+  let deleteDialogDesc = "";
+  if (deleteDialog !== null) {
+    if (deleteDialog.groupName !== null) {
+      deleteDialogDesc = deleteDialog.workspaceId !== null ? t("deletePwDesc", { name: deleteDialog.title }) : t("deletePwUnregisteredDesc", { name: deleteDialog.title });
+    } else {
+      deleteDialogDesc = t("deleteRegistrationDesc", { name: deleteDialog.title });
     }
   }
   if (root !== "" && data === null && loadError === null) {
@@ -1994,8 +2199,9 @@ function PwWorkspacesPage({ ctx, t, initialData = null }) {
         data.pwReady === false ? /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("div", { className: "dspw-alert", "data-tone": "error", role: "alert", children: t("pwMissing", { path: data.pwScript }) }) : null,
         notice !== null ? /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("div", { className: "dspw-notice", role: "status", ref: noticeRef, children: [
           /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("div", { className: "dspw-notice-copy", children: [
-            /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("p", { className: "dspw-notice-title", children: notice.kind === "created" ? t("successCreated", { name: notice.name }) : t("registeredNotice", { name: notice.name }) }),
-            notice.path !== "" ? /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("p", { className: "dspw-notice-path dspw-mono", children: t("successPath", { path: notice.path }) }) : null
+            /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("p", { className: "dspw-notice-title", children: notice.kind === "created" ? t("successCreated", { name: notice.name }) : notice.kind === "registered" ? t("registeredNotice", { name: notice.name }) : notice.removedWorktrees === true ? t("deletedPwNotice", { name: notice.name }) : t("deletedWorkspaceNotice", { name: notice.name }) }),
+            notice.path !== "" ? /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("p", { className: "dspw-notice-path dspw-mono", children: t("successPath", { path: notice.path }) }) : null,
+            notice.warning ? /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("p", { className: "dspw-notice-path dspw-warn-hint", children: notice.warning }) : null
           ] }),
           notice.workspaceId !== null ? /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
             "button",
@@ -2285,41 +2491,129 @@ function PwWorkspacesPage({ ctx, t, initialData = null }) {
                   /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("span", { className: "dspw-group-branch dspw-mono", children: item.branch }),
                   item.incomplete ? /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("span", { className: "dspw-tag", "data-tone": "warn", children: t("incomplete") }) : null
                 ] }, `${item.repo}-${item.path}`)) }),
-                /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("div", { className: "dspw-group-actions", children: group.items.some((item) => item.incomplete) ? /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("p", { className: "dspw-hint dspw-warn-hint", children: t("incompleteHint") }) : group.workspace !== null ? /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)(import_jsx_runtime2.Fragment, { children: [
+                /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("div", { className: "dspw-group-actions", children: [
+                  group.items.some((item) => item.incomplete) ? /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("p", { className: "dspw-hint dspw-warn-hint", children: t("incompleteHint") }) : group.workspace !== null ? /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)(import_jsx_runtime2.Fragment, { children: [
+                    /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
+                      "button",
+                      {
+                        type: "button",
+                        className: "dspw-btn dspw-btn-primary",
+                        onClick: () => void handleOpen(group.workspace.workspaceId),
+                        children: t("openWorkspace")
+                      }
+                    ),
+                    group.workspace.sessionCount > 0 ? /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("span", { className: "dspw-group-sessions", children: t("sessionCount", { n: group.workspace.sessionCount }) }) : null
+                  ] }) : /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
+                    "button",
+                    {
+                      type: "button",
+                      className: "dspw-btn",
+                      disabled: pendingAction !== "",
+                      onClick: () => void handleRegister(group.name, group.path),
+                      children: pendingAction === `register:${group.name}` ? t("registering") : t("register")
+                    }
+                  ),
                   /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
                     "button",
                     {
                       type: "button",
-                      className: "dspw-btn dspw-btn-primary",
-                      onClick: () => void handleOpen(group.workspace.workspaceId),
-                      children: t("openWorkspace")
+                      className: "dspw-btn dspw-btn-danger",
+                      "data-delete-group": group.name,
+                      disabled: pendingAction !== "" || busy || jobRunning,
+                      onClick: () => openGroupDelete(group),
+                      children: t("deleteWorkspace")
                     }
-                  ),
-                  group.workspace.sessionCount > 0 ? /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("span", { className: "dspw-group-sessions", children: t("sessionCount", { n: group.workspace.sessionCount }) }) : null
-                ] }) : /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
-                  "button",
-                  {
-                    type: "button",
-                    className: "dspw-btn",
-                    disabled: pendingAction !== "",
-                    onClick: () => void handleRegister(group.name, group.path),
-                    children: pendingAction === `register:${group.name}` ? t("registering") : t("register")
-                  }
-                ) })
+                  )
+                ] })
               ] }, group.name)) }),
               /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("details", { className: "dspw-details", children: [
                 /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("summary", { className: "dspw-details-summary", children: t("allWorkspaces", { n: data.workspaces.length }) }),
                 data.workspaces.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("p", { className: "dspw-empty", children: t("allWorkspacesEmpty") }) : /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("ul", { className: "dspw-all", children: data.workspaces.map((workspace) => /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("li", { className: "dspw-all-item", children: [
-                  /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("span", { className: "dspw-all-title", children: workspace.title }),
-                  /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("span", { className: "dspw-all-path dspw-mono", children: workspace.path }),
-                  /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("span", { className: "dspw-all-meta", children: t("sessionCount", { n: workspace.sessionCount }) })
+                  /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("div", { className: "dspw-all-copy", children: [
+                    /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("span", { className: "dspw-all-title", children: workspace.title }),
+                    /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("span", { className: "dspw-all-path dspw-mono", children: workspace.path }),
+                    /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("span", { className: "dspw-all-meta", children: t("sessionCount", { n: workspace.sessionCount }) })
+                  ] }),
+                  /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
+                    "button",
+                    {
+                      type: "button",
+                      className: "dspw-btn dspw-btn-danger dspw-btn-small",
+                      "data-delete-workspace": workspace.workspaceId,
+                      "aria-label": t("deleteWorkspaceAria", { name: workspace.title }),
+                      disabled: pendingAction !== "" || busy || jobRunning,
+                      onClick: () => openWorkspaceDelete(workspace),
+                      children: t("deleteWorkspace")
+                    }
+                  )
                 ] }, workspace.workspaceId)) })
               ] })
             ] })
           ] })
         ] })
       ] }) : null
-    ] })
+    ] }),
+    deleteDialog !== null ? /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
+      "div",
+      {
+        className: "dspw-modal-backdrop",
+        onMouseDown: (event) => {
+          if (event.target === event.currentTarget) closeDeleteDialog();
+        },
+        children: /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)(
+          "div",
+          {
+            className: "dspw-modal",
+            role: "alertdialog",
+            "aria-modal": "true",
+            "aria-labelledby": `dspw-delete-title-${uid}`,
+            "aria-describedby": `dspw-delete-desc-${uid}`,
+            children: [
+              /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("h2", { className: "dspw-modal-title", id: `dspw-delete-title-${uid}`, children: t("deleteWorkspace") }),
+              /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("p", { className: "dspw-modal-desc", id: `dspw-delete-desc-${uid}`, children: deleteDialogDesc }),
+              deleteDialog.groupName !== null ? /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("label", { className: "dspw-modal-check", children: [
+                /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
+                  "input",
+                  {
+                    type: "checkbox",
+                    checked: deleteDialog.force,
+                    disabled: deleteDialog.pending,
+                    onChange: (event) => setDeleteDialog(
+                      (current) => current === null ? null : { ...current, force: event.target.checked }
+                    )
+                  }
+                ),
+                /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("span", { children: t("deleteForceLabel") })
+              ] }) : null,
+              deleteDialog.error !== null ? /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("div", { className: "dspw-alert", role: "alert", children: /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("span", { className: "dspw-alert-text", children: deleteDialog.error }) }) : null,
+              /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("div", { className: "dspw-modal-actions", children: [
+                /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
+                  "button",
+                  {
+                    ref: deleteCancelRef,
+                    type: "button",
+                    className: "dspw-btn",
+                    disabled: deleteDialog.pending,
+                    onClick: closeDeleteDialog,
+                    children: t("cancel")
+                  }
+                ),
+                /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
+                  "button",
+                  {
+                    type: "button",
+                    className: "dspw-btn dspw-btn-danger-solid",
+                    disabled: deleteDialog.pending,
+                    onClick: () => void handleConfirmDelete(),
+                    children: deleteDialog.pending ? t("deleting") : t("deleteConfirm")
+                  }
+                )
+              ] })
+            ]
+          }
+        )
+      }
+    ) : null
   ] });
 }
 
@@ -2429,7 +2723,18 @@ var zh = {
   register: "\u767B\u8BB0\u4E3A DSH \u5DE5\u4F5C\u533A",
   registering: "\u767B\u8BB0\u4E2D\u2026",
   allWorkspaces: "\u5168\u90E8 DSH \u5DE5\u4F5C\u533A\uFF08{n}\uFF09",
-  allWorkspacesEmpty: "\u8FD8\u6CA1\u6709 DSH \u5DE5\u4F5C\u533A\u3002"
+  allWorkspacesEmpty: "\u8FD8\u6CA1\u6709 DSH \u5DE5\u4F5C\u533A\u3002",
+  deleteWorkspace: "\u5220\u9664\u5DE5\u4F5C\u533A",
+  deleteWorkspaceAria: "\u5220\u9664\u5DE5\u4F5C\u533A\uFF1A{name}",
+  deletePwDesc: "\u5C06\u79FB\u9664\u5DE5\u4F5C\u533A\u201C{name}\u201D\u7684 DSH \u767B\u8BB0\uFF0C\u5E76\u8C03\u7528 pw remove \u5220\u9664\u8BE5\u7EC4\u7684 worktree \u76EE\u5F55\u3002\u672A\u63D0\u4EA4\u7684\u6539\u52A8\u4F1A\u4E22\u5931\uFF1B\u5206\u652F\u548C\u4F1A\u8BDD\u8BB0\u5F55\u4F1A\u4FDD\u7559\u3002",
+  deletePwUnregisteredDesc: "pw \u7EC4\u201C{name}\u201D\u5C1A\u672A\u767B\u8BB0\u4E3A DSH \u5DE5\u4F5C\u533A\u3002\u5C06\u8C03\u7528 pw remove \u5220\u9664\u8BE5\u7EC4\u7684 worktree \u76EE\u5F55\uFF1B\u672A\u63D0\u4EA4\u7684\u6539\u52A8\u4F1A\u4E22\u5931\uFF0C\u5206\u652F\u548C\u4F1A\u8BDD\u8BB0\u5F55\u4F1A\u4FDD\u7559\u3002",
+  deleteRegistrationDesc: "\u5C06\u628A\u201C{name}\u201D\u4ECE DSH \u5DE5\u4F5C\u533A\u5217\u8868\u79FB\u9664\u3002\u76EE\u5F55\u3001worktree\u3001\u5206\u652F\u548C\u4F1A\u8BDD\u8BB0\u5F55\u4F1A\u4FDD\u7559\uFF0C\u539F\u4F1A\u8BDD\u4F1A\u663E\u793A\u5728\u201C\u672A\u5206\u7EC4\u201D\u4E0B\u3002",
+  deleteForceLabel: "\u5F3A\u5236\u5220\u9664 worktree\uFF08\u4E22\u5F03\u5176\u4E2D\u672A\u63D0\u4EA4\u7684\u6539\u52A8\uFF09",
+  deleteConfirm: "\u786E\u8BA4\u5220\u9664",
+  cancel: "\u53D6\u6D88",
+  deleting: "\u6B63\u5728\u5220\u9664\u2026",
+  deletedPwNotice: "\u5DF2\u5220\u9664 pw \u5DE5\u4F5C\u533A\u201C{name}\u201D\u53CA worktree \u76EE\u5F55",
+  deletedWorkspaceNotice: "\u5DF2\u79FB\u9664 DSH \u5DE5\u4F5C\u533A\u201C{name}\u201D"
 };
 var en = {
   panel: "PW workspaces",
@@ -2533,7 +2838,18 @@ var en = {
   register: "Register as DSH workspace",
   registering: "Registering\u2026",
   allWorkspaces: "All DSH workspaces ({n})",
-  allWorkspacesEmpty: "No DSH workspaces yet."
+  allWorkspacesEmpty: "No DSH workspaces yet.",
+  deleteWorkspace: "Delete workspace",
+  deleteWorkspaceAria: "Delete workspace: {name}",
+  deletePwDesc: "This removes the DSH registration for \u201C{name}\u201D and calls pw remove to delete this group's worktree directories. Uncommitted changes in those worktrees will be lost; branches and session logs will be kept.",
+  deletePwUnregisteredDesc: "pw group \u201C{name}\u201D is not registered as a DSH workspace yet. pw remove will delete its worktree directories; uncommitted changes will be lost, while branches and session logs will be kept.",
+  deleteRegistrationDesc: "This removes \u201C{name}\u201D from the DSH workspace list. Directories, worktrees, branches, and session logs will be kept; its sessions will appear under Ungrouped.",
+  deleteForceLabel: "Force delete worktrees (discard uncommitted changes inside them)",
+  deleteConfirm: "Delete",
+  cancel: "Cancel",
+  deleting: "Deleting\u2026",
+  deletedPwNotice: "Deleted pw workspace \u201C{name}\u201D and its worktree directories",
+  deletedWorkspaceNotice: "Removed DSH workspace \u201C{name}\u201D"
 };
 function PwGlyph(props) {
   const size = props?.size ?? 18;

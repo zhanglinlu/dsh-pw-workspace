@@ -51,3 +51,12 @@ export function registerGroup(root, name) {
     body: JSON.stringify({ root, name }),
   });
 }
+
+/** Delete a DSH workspace, plus its pw worktrees when it belongs to a pw group. */
+export function deleteWorkspace(root, target) {
+  return call("/delete", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ ...target, root }),
+  });
+}

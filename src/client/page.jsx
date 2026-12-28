@@ -1,6 +1,6 @@
 import React from "react";
 import css from "./styles.css";
-import { createJob, getJob, getState, registerGroup } from "./api.js";
+import { createJob, deleteWorkspace, getJob, getState, registerGroup } from "./api.js";
 import { BranchCombobox } from "./BranchCombobox.jsx";
 import {
   candidateBranches,
@@ -126,8 +126,10 @@ export function PwWorkspacesPage({ ctx, t, initialData = null }) {
   const [notice, setNotice] = React.useState(null);
   const [actionError, setActionError] = React.useState(null);
   const [pendingAction, setPendingAction] = React.useState("");
+  const [deleteDialog, setDeleteDialog] = React.useState(null);
 
   const noticeRef = React.useRef(null);
+  const deleteCancelRef = React.useRef(null);
   const uid = React.useId().replace(/[^a-zA-Z0-9_-]/g, "");
 
   const reloadSeq = React.useRef(0);
@@ -341,6 +343,23 @@ export function PwWorkspacesPage({ ctx, t, initialData = null }) {
     }
   }, [notice]);
 
+  const deleteDialogOpen = deleteDialog !== null;
+  React.useEffect(() => {
+    if (!deleteDialogOpen) return undefined;
+    const previous = document.activeElement;
+    deleteCancelRef.current?.focus();
+    function handleDeleteDialogKeyDown(event) {
+      if (event.key !== "Escape") return;
+      event.preventDefault();
+      setDeleteDialog((current) => (current === null || current.pending ? current : null));
+    }
+    document.addEventListener("keydown", handleDeleteDialogKeyDown);
+    return () => {
+      document.removeEventListener("keydown", handleDeleteDialogKeyDown);
+      if (previous && typeof previous.focus === "function" && previous.isConnected) previous.focus();
+    };
+  }, [deleteDialogOpen]);
+
   const repos = data?.repos ?? [];
   const selectedRepos = repos.filter((repo) => selected.includes(repo.name));
   const trimmedName = name.trim();
@@ -535,6 +554,79 @@ export function PwWorkspacesPage({ ctx, t, initialData = null }) {
     }
   }
 
+  function openGroupDelete(group) {
+    if (pendingAction !== "" || busy || jobRunning) return;
+    setActionError(null);
+    setDeleteDialog({
+      groupName: group.name,
+      workspaceId: group.workspace?.workspaceId ?? null,
+      title: group.workspace?.title ?? group.name,
+      path: group.path,
+      force: false,
+      pending: false,
+      error: null,
+    });
+  }
+
+  function openWorkspaceDelete(workspace) {
+    if (pendingAction !== "" || busy || jobRunning) return;
+    const group = data.groups.find((item) => item.workspace?.workspaceId === workspace.workspaceId) ?? null;
+    setActionError(null);
+    setDeleteDialog({
+      groupName: group?.name ?? null,
+      workspaceId: workspace.workspaceId,
+      title: workspace.title,
+      path: workspace.path,
+      force: false,
+      pending: false,
+      error: null,
+    });
+  }
+
+  function closeDeleteDialog() {
+    setDeleteDialog((current) => (current === null || current.pending ? current : null));
+  }
+
+  async function handleConfirmDelete() {
+    if (deleteDialog === null || deleteDialog.pending || pendingAction !== "") return;
+    const target = deleteDialog;
+    setPendingAction("delete");
+    setDeleteDialog({ ...target, pending: true, error: null });
+    setActionError(null);
+    try {
+      const result = await deleteWorkspace(root, {
+        ...(target.groupName !== null ? { name: target.groupName } : {}),
+        ...(target.workspaceId !== null ? { workspaceId: target.workspaceId } : {}),
+        force: target.force,
+      });
+      setDeleteDialog(null);
+      setNotice({
+        kind: "deleted",
+        name: result?.name ?? target.title,
+        path: result?.path ?? target.path,
+        workspaceId: null,
+        removedWorktrees: result?.removedWorktrees === true,
+        warning: typeof result?.warning === "string" ? result.warning : null,
+      });
+      try {
+        await reload();
+      } catch (error) {
+        setLoadError(errorMessage(error));
+      }
+    } catch (error) {
+      setDeleteDialog((current) =>
+        current === null ? null : { ...current, pending: false, error: errorMessage(error) },
+      );
+      try {
+        await reload();
+      } catch {
+        // The dialog keeps the actionable deletion error.
+      }
+    } finally {
+      setPendingAction("");
+    }
+  }
+
   function previewMessage(item) {
     const { preview } = item;
     switch (preview.kind) {
@@ -555,6 +647,18 @@ export function PwWorkspacesPage({ ctx, t, initialData = null }) {
         return t("planMissingBase", { base: preview.base });
       default:
         return t("planMissingBranch");
+    }
+  }
+
+  let deleteDialogDesc = "";
+  if (deleteDialog !== null) {
+    if (deleteDialog.groupName !== null) {
+      deleteDialogDesc =
+        deleteDialog.workspaceId !== null
+          ? t("deletePwDesc", { name: deleteDialog.title })
+          : t("deletePwUnregisteredDesc", { name: deleteDialog.title });
+    } else {
+      deleteDialogDesc = t("deleteRegistrationDesc", { name: deleteDialog.title });
     }
   }
 
@@ -651,10 +755,17 @@ export function PwWorkspacesPage({ ctx, t, initialData = null }) {
                   <p className="dspw-notice-title">
                     {notice.kind === "created"
                       ? t("successCreated", { name: notice.name })
-                      : t("registeredNotice", { name: notice.name })}
+                      : notice.kind === "registered"
+                        ? t("registeredNotice", { name: notice.name })
+                        : notice.removedWorktrees === true
+                          ? t("deletedPwNotice", { name: notice.name })
+                          : t("deletedWorkspaceNotice", { name: notice.name })}
                   </p>
                   {notice.path !== "" ? (
                     <p className="dspw-notice-path dspw-mono">{t("successPath", { path: notice.path })}</p>
+                  ) : null}
+                  {notice.warning ? (
+                    <p className="dspw-notice-path dspw-warn-hint">{notice.warning}</p>
                   ) : null}
                 </div>
                 {notice.workspaceId !== null ? (
@@ -1070,6 +1181,15 @@ export function PwWorkspacesPage({ ctx, t, initialData = null }) {
                                   : t("register")}
                               </button>
                             )}
+                            <button
+                              type="button"
+                              className="dspw-btn dspw-btn-danger"
+                              data-delete-group={group.name}
+                              disabled={pendingAction !== "" || busy || jobRunning}
+                              onClick={() => openGroupDelete(group)}
+                            >
+                              {t("deleteWorkspace")}
+                            </button>
                           </div>
                         </article>
                       ))}
@@ -1086,11 +1206,23 @@ export function PwWorkspacesPage({ ctx, t, initialData = null }) {
                       <ul className="dspw-all">
                         {data.workspaces.map((workspace) => (
                           <li className="dspw-all-item" key={workspace.workspaceId}>
-                            <span className="dspw-all-title">{workspace.title}</span>
-                            <span className="dspw-all-path dspw-mono">{workspace.path}</span>
-                            <span className="dspw-all-meta">
-                              {t("sessionCount", { n: workspace.sessionCount })}
-                            </span>
+                            <div className="dspw-all-copy">
+                              <span className="dspw-all-title">{workspace.title}</span>
+                              <span className="dspw-all-path dspw-mono">{workspace.path}</span>
+                              <span className="dspw-all-meta">
+                                {t("sessionCount", { n: workspace.sessionCount })}
+                              </span>
+                            </div>
+                            <button
+                              type="button"
+                              className="dspw-btn dspw-btn-danger dspw-btn-small"
+                              data-delete-workspace={workspace.workspaceId}
+                              aria-label={t("deleteWorkspaceAria", { name: workspace.title })}
+                              disabled={pendingAction !== "" || busy || jobRunning}
+                              onClick={() => openWorkspaceDelete(workspace)}
+                            >
+                              {t("deleteWorkspace")}
+                            </button>
                           </li>
                         ))}
                       </ul>
@@ -1102,6 +1234,69 @@ export function PwWorkspacesPage({ ctx, t, initialData = null }) {
           </>
         ) : null}
       </div>
+
+      {deleteDialog !== null ? (
+        <div
+          className="dspw-modal-backdrop"
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget) closeDeleteDialog();
+          }}
+        >
+          <div
+            className="dspw-modal"
+            role="alertdialog"
+            aria-modal="true"
+            aria-labelledby={`dspw-delete-title-${uid}`}
+            aria-describedby={`dspw-delete-desc-${uid}`}
+          >
+            <h2 className="dspw-modal-title" id={`dspw-delete-title-${uid}`}>
+              {t("deleteWorkspace")}
+            </h2>
+            <p className="dspw-modal-desc" id={`dspw-delete-desc-${uid}`}>
+              {deleteDialogDesc}
+            </p>
+            {deleteDialog.groupName !== null ? (
+              <label className="dspw-modal-check">
+                <input
+                  type="checkbox"
+                  checked={deleteDialog.force}
+                  disabled={deleteDialog.pending}
+                  onChange={(event) =>
+                    setDeleteDialog((current) =>
+                      current === null ? null : { ...current, force: event.target.checked },
+                    )
+                  }
+                />
+                <span>{t("deleteForceLabel")}</span>
+              </label>
+            ) : null}
+            {deleteDialog.error !== null ? (
+              <div className="dspw-alert" role="alert">
+                <span className="dspw-alert-text">{deleteDialog.error}</span>
+              </div>
+            ) : null}
+            <div className="dspw-modal-actions">
+              <button
+                ref={deleteCancelRef}
+                type="button"
+                className="dspw-btn"
+                disabled={deleteDialog.pending}
+                onClick={closeDeleteDialog}
+              >
+                {t("cancel")}
+              </button>
+              <button
+                type="button"
+                className="dspw-btn dspw-btn-danger-solid"
+                disabled={deleteDialog.pending}
+                onClick={() => void handleConfirmDelete()}
+              >
+                {deleteDialog.pending ? t("deleting") : t("deleteConfirm")}
+              </button>
+            </div>
+          </div>
+        </div>
+      ) : null}
     </div>
   );
 }
