@@ -162,6 +162,34 @@ export function filterBranchCandidates(branches, query) {
   return ranked.map((entry) => entry.branch);
 }
 
+/**
+ * Turn one built-in WorkspaceDiffHunk into renderable rows with old/new line
+ * numbers. Context lines advance both sides, additions only the new side, and
+ * deletions only the old side.
+ */
+export function changeDiffRows(hunk) {
+  let oldLine = Number(hunk?.oldStart ?? 0);
+  let newLine = Number(hunk?.newStart ?? 0);
+  return (hunk?.lines ?? []).map((line) => {
+    const sign = String(line)[0];
+    const text = String(line).slice(1);
+    if (sign === "+") {
+      const row = { kind: "add", oldLine: null, newLine, sign, text };
+      newLine += 1;
+      return row;
+    }
+    if (sign === "-") {
+      const row = { kind: "del", oldLine, newLine: null, sign, text };
+      oldLine += 1;
+      return row;
+    }
+    const row = { kind: "context", oldLine, newLine, sign: " ", text };
+    oldLine += 1;
+    newLine += 1;
+    return row;
+  });
+}
+
 /** Client-side name check matching pw's validateName rules; null means valid. */
 export function validateName(value) {
   const name = String(value ?? "").trim();

@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   candidateBranches,
+  changeDiffRows,
   commonBranches,
   defaultBranchName,
   filterBranchCandidates,
@@ -43,6 +44,23 @@ test("filterBranchCandidates fuzzy-matches names and ranks direct matches first"
   assert.deepEqual(filterBranchCandidates(branches, "zzzz"), []);
   assert.equal(fuzzyBranchScore("master", "mstr") > 0, true);
   assert.equal(fuzzyBranchScore("master", "zzzz"), null);
+});
+
+test("changeDiffRows advances old and new line numbers with the hunk prefixes", () => {
+  const hunk = {
+    oldStart: 3,
+    oldLines: 3,
+    newStart: 3,
+    newLines: 4,
+    lines: [" alpha", "-beta", "+beta changed", "+delta", " gamma"],
+  };
+  assert.deepEqual(changeDiffRows(hunk), [
+    { kind: "context", oldLine: 3, newLine: 3, sign: " ", text: "alpha" },
+    { kind: "del", oldLine: 4, newLine: null, sign: "-", text: "beta" },
+    { kind: "add", oldLine: null, newLine: 4, sign: "+", text: "beta changed" },
+    { kind: "add", oldLine: null, newLine: 5, sign: "+", text: "delta" },
+    { kind: "context", oldLine: 5, newLine: 6, sign: " ", text: "gamma" },
+  ]);
 });
 
 test("source resolution follows local first, then origin", () => {

@@ -2,6 +2,7 @@ import React from "react";
 import css from "./styles.css";
 import { createJob, deleteWorkspace, getJob, getState, registerGroup } from "./api.js";
 import { BranchCombobox } from "./BranchCombobox.jsx";
+import { WorkspaceChangesDialog } from "./WorkspaceChangesDialog.jsx";
 import {
   candidateBranches,
   commonBranches,
@@ -127,6 +128,7 @@ export function PwWorkspacesPage({ ctx, t, initialData = null }) {
   const [actionError, setActionError] = React.useState(null);
   const [pendingAction, setPendingAction] = React.useState("");
   const [deleteDialog, setDeleteDialog] = React.useState(null);
+  const [changesGroup, setChangesGroup] = React.useState(null);
 
   const noticeRef = React.useRef(null);
   const deleteCancelRef = React.useRef(null);
@@ -1183,6 +1185,15 @@ export function PwWorkspacesPage({ ctx, t, initialData = null }) {
                             )}
                             <button
                               type="button"
+                              className="dspw-btn"
+                              data-changes-group={group.name}
+                              disabled={pendingAction !== "" || busy || jobRunning}
+                              onClick={() => setChangesGroup(group.name)}
+                            >
+                              {t("changesTitle")}
+                            </button>
+                            <button
+                              type="button"
                               className="dspw-btn dspw-btn-danger"
                               data-delete-group={group.name}
                               disabled={pendingAction !== "" || busy || jobRunning}
@@ -1234,6 +1245,15 @@ export function PwWorkspacesPage({ ctx, t, initialData = null }) {
           </>
         ) : null}
       </div>
+
+      {changesGroup !== null ? (
+        <WorkspaceChangesDialog
+          root={root}
+          groupName={changesGroup}
+          onClose={() => setChangesGroup(null)}
+          t={t}
+        />
+      ) : null}
 
       {deleteDialog !== null ? (
         <div

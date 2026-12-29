@@ -26,8 +26,14 @@ import {
   workspaceDirectory,
   worktreeBaseOf,
 } from "./lib/pw.js";
+import {
+  collectWorkingTreeChanges,
+  createChangesGit,
+  normalizeTreePath,
+  readWorkingTreeFileDiff,
+} from "./lib/workspace-changes.js";
 
-export const inject = ["webServer", "workspaceRegistry"];
+export const inject = ["webServer", "workspaceRegistry", "subprocess"];
 
 const API = "/dsh-pw-workspace/api";
 const MAX_BODY_BYTES = 64 * 1024;
@@ -122,6 +128,8 @@ export function apply(ctx, config) {
   let activeJobId = null;
   let createStartInFlight = false;
   let deleteInFlight = false;
+  let changesGitPromise = null;
+  const changesLifetime = new AbortController();
 
   const snap = (job) => ({
     id: job.id,
@@ -414,6 +422,124 @@ export function apply(ctx, config) {
     }
   }
 
+  async function changesRuntime() {
+    if (changesGitPromise === null) {
+      changesGitPromise = createChangesGit(ctx.subprocess, changesLifetime.signal).catch((error) => {
+        changesGitPromise = null;
+        const reason = error instanceof Error ? error.message : String(error);
+        throw new HttpError(503, `DSH 内置 workspace-changes 暂不可用：${reason}`);
+      });
+    }
+    return await changesGitPromise;
+  }
+
+  async function changeGroupFor(value) {
+    const root = resolveRoot(value?.root);
+    const name = typeof value?.name === "string" ? value.name.trim() : "";
+    if (name === "" || name === "." || name === ".." || /[\\/]/.test(name)) {
+      throw new HttpError(400, "pw 组名无效");
+    }
+    const configValue = await readPwConfig(root);
+    const base = path.resolve(worktreeBaseOf(root, configValue));
+    const groupPath = path.resolve(base, name);
+    if (path.dirname(groupPath) !== base) throw new HttpError(400, "pw 组名无效");
+    let stat;
+    try {
+      stat = fs.statSync(groupPath);
+    } catch {
+      throw new HttpError(404, `未找到 pw 工作区组：${name}`);
+    }
+    if (!stat.isDirectory()) throw new HttpError(404, `未找到 pw 工作区组：${name}`);
+    return { root, name, groupPath };
+  }
+
+  function changeRepoFor(groupPath, value) {
+    const repo = typeof value === "string" ? value.trim() : "";
+    if (repo === "" || repo === "." || repo === ".." || /[\\/]/.test(repo)) {
+      throw new HttpError(400, "仓库名无效");
+    }
+    const repoPath = path.resolve(groupPath, repo);
+    if (path.dirname(repoPath) !== groupPath) throw new HttpError(400, "仓库名无效");
+    if (!fs.existsSync(repoPath)) throw new HttpError(404, `未找到 group 下的仓库：${repo}`);
+    return { name: repo, path: repoPath };
+  }
+
+  async function readGroupChanges(query) {
+    const target = await changeGroupFor(query);
+    const runtime = await changesRuntime();
+    let entries;
+    try {
+      entries = fs.readdirSync(target.groupPath, { withFileTypes: true });
+    } catch (error) {
+      throw new HttpError(500, `读取 pw 工作区目录失败：${error instanceof Error ? error.message : String(error)}`);
+    }
+    const repoNames = entries
+      .filter((entry) => entry.isDirectory())
+      .map((entry) => entry.name)
+      .sort((left, right) => left.localeCompare(right));
+    const repositories = [];
+    for (const repo of repoNames) {
+      const repoPath = path.join(target.groupPath, repo);
+      try {
+        const changes = await collectWorkingTreeChanges(
+          runtime.git,
+          repoPath,
+          runtime.builtin,
+          changesLifetime.signal,
+        );
+        repositories.push({ name: repo, path: repoPath, ...changes, error: null });
+      } catch (error) {
+        repositories.push({
+          name: repo,
+          path: repoPath,
+          files: [],
+          total: 0,
+          added: 0,
+          deleted: 0,
+          error: error instanceof Error ? error.message : String(error),
+        });
+      }
+    }
+    return {
+      root: target.root,
+      name: target.name,
+      path: target.groupPath,
+      repositories,
+      generatedAt: Date.now(),
+    };
+  }
+
+  async function readFileChangeDiff(query) {
+    const target = await changeGroupFor(query);
+    const repo = changeRepoFor(target.groupPath, query?.repo);
+    let pathValue;
+    let oldPath;
+    try {
+      pathValue = normalizeTreePath(query?.path);
+      if (typeof query?.oldPath === "string" && query.oldPath !== "") {
+        oldPath = normalizeTreePath(query.oldPath);
+      }
+    } catch (error) {
+      throw new HttpError(400, error instanceof Error ? error.message : String(error));
+    }
+    const runtime = await changesRuntime();
+    let diff;
+    try {
+      diff = await readWorkingTreeFileDiff(
+        runtime.git,
+        repo.path,
+        { path: pathValue, ...(oldPath === undefined ? {} : { oldPath }) },
+        runtime.builtin,
+        changesLifetime.signal,
+      );
+    } catch (error) {
+      const reason = error instanceof Error ? error.message : String(error);
+      throw new HttpError(500, `读取文件差异失败：${reason}`);
+    }
+    if (diff === null) throw new HttpError(404, "该文件已不在当前变更中，请刷新变更列表");
+    return diff;
+  }
+
   const routes = [
     ctx.webServer.register({
       kind: "exact",
@@ -473,9 +599,41 @@ export function apply(ctx, config) {
         return respond(res, async () => deleteEntry(await readJsonBody(req)));
       },
     }),
+    ctx.webServer.register({
+      kind: "exact",
+      path: `${API}/changes`,
+      handler: (req, res) => {
+        if (methodOf(req) !== "GET") return sendJson(res, 405, { error: "只支持 GET" });
+        return respond(res, async () => {
+          const url = new URL(req.url ?? "/", "http://localhost");
+          return await readGroupChanges({
+            root: url.searchParams.get("root"),
+            name: url.searchParams.get("name"),
+          });
+        });
+      },
+    }),
+    ctx.webServer.register({
+      kind: "exact",
+      path: `${API}/changes/diff`,
+      handler: (req, res) => {
+        if (methodOf(req) !== "GET") return sendJson(res, 405, { error: "只支持 GET" });
+        return respond(res, async () => {
+          const url = new URL(req.url ?? "/", "http://localhost");
+          return await readFileChangeDiff({
+            root: url.searchParams.get("root"),
+            name: url.searchParams.get("name"),
+            repo: url.searchParams.get("repo"),
+            path: url.searchParams.get("path"),
+            oldPath: url.searchParams.get("oldPath") ?? undefined,
+          });
+        });
+      },
+    }),
   ];
 
   return ctx.effect(() => () => {
+    changesLifetime.abort();
     for (const dispose of routes) dispose();
     activeJobId = null;
     deleteInFlight = false;

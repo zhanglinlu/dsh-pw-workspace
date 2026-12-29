@@ -13,6 +13,7 @@
 5. 右侧列出当前 pw 工作区（仓库、分支、路径、是否已登记 DSH 工作区），可直接打开并新建会话；底部可展开全部 DSH 工作区。
 6. 目标分支和源分支都使用可搜索的下拉组合框：点击箭头或聚焦展开候选，输入分支名进行模糊搜索；也可直接输入候选之外的新分支名。
 7. 「当前 pw 工作区」卡片和「全部 DSH 工作区」列表都可以删除工作区：删除前二次确认；属于 pw 组的会调用 `pw remove` 删除 worktree 目录并移除 DSH 登记，其他非 pw 工作区只移除 DSH 登记，目录和会话记录保留。
+8. 每个 pw 工作区提供「变更文件」：按仓库分组展示 worktree 相对 HEAD 的未提交变更，点开文件查看统一 diff；快照、Git tree 对比和文本比较复用 DSH 内置 `@deepseek-ai/dsh-workspace-changes` 的实现。
 
 入口：DSH 左侧边栏的 **PW 工作区**（`pw-workspaces` 面板）。
 
@@ -29,7 +30,7 @@
 
 首次打开面板会要求选择一个**仓库根目录**：一个包含多个 git 仓库的普通文件夹（它本身不需要是 git 仓库）。插件只扫描它下面一层的仓库。选择结果保存在当前浏览器的 `localStorage`，之后可用顶部的「切换根目录」修改。
 
-> 在 `dsh plugin add` 里刚发布的版本可能因 pnpm 的发布龄策略不被自动选中；需要立刻测试自己的版本时写精确版本，例如 `dsh-pw-workspace@0.2.1`。
+> 在 `dsh plugin add` 里刚发布的版本可能因 pnpm 的发布龄策略不被自动选中；需要立刻测试自己的版本时写精确版本，例如 `dsh-pw-workspace@0.3.0`。
 
 ## 页面行为
 
@@ -45,6 +46,7 @@
 - 每个 pw 组卡片和「全部 DSH 工作区」的每一项都提供「删除工作区」按钮。删除 pw 组会先调用随包 `pw remove` 删除该组 worktree 目录，再移除 DSH 工作区登记；worktree 中未提交的改动默认会被拒绝删除，确认弹窗内勾选「强制删除 worktree」后才丢弃这些改动并继续。分支、DSH 会话记录都保留，原会话会显示在「未分组」。
 - 不属于当前 pw 组的 DSH 工作区只能移除登记（与 DSH 内置「删除工作区」一致），不会删除其目录、worktree 或会话；删除确认弹窗会显示对应说明。
 - 有 worktree 初始化未完成（`incomplete`）的组不会提供登记/打开入口，但仍可通过「删除工作区」调用 `pw remove` 清理。
+- 每个 pw 组卡片的「变更文件」按钮会读取各 worktree 相对 `HEAD` 的未提交变更（含已暂存、未暂存和未跟踪文件），按仓库分组列出文件及增删行数。点击文件后显示与内置 `workspace-changes` `WorkspaceFileDiff` 相同结构的三行上下文统一 diff；可返回列表或刷新。变更列表按需读取，不修改仓库、索引或工作树。
 
 ## 配置文件
 
@@ -93,6 +95,8 @@ PW_ROOT=D:/repos pw add demo --repos alpha,beta
 | `/dsh-pw-workspace/api/job?id=<id>` | GET | 轮询任务状态、阶段、日志和结果 |
 | `/dsh-pw-workspace/api/register` | POST | 把一个已存在的 pw 组目录登记为 DSH 工作区：`{ root, name }` |
 | `/dsh-pw-workspace/api/delete` | POST | 删除工作区：`{ root, name?, workspaceId?, force? }`。pw 组先 `pw remove` 删 worktree 再移除 DSH 登记；非 pw 工作区只移除 DSH 登记 |
+| `/dsh-pw-workspace/api/changes?root=&name=` | GET | 按仓库返回该组各 worktree 相对 `HEAD` 的未提交变更文件列表 |
+| `/dsh-pw-workspace/api/changes/diff?root=&name=&repo=&path=[&oldPath=]` | GET | 返回单个变更文件的前后 diff，结构同内置 `WorkspaceFileDiff` |
 
 `root` 必须是绝对路径且为已存在的文件夹；缺失或非法会得到 HTTP 400。Host 侧通过 `ctx.workspaceRegistry.create(path, title)` 登记工作区，既有的 `workspaceController.follow` 订阅会收到更新。DSH 0.4 的工作区目录保存在默认环境中（`workspaceRegistry.environments.mainDirectory(workspace.defaultEnvironmentId)`），0.3 直接读取 `workspace.path`。
 
@@ -104,6 +108,7 @@ PW_ROOT=D:/repos pw add demo --repos alpha,beta
 - 一个组里每个仓库一个 worktree；同一仓库的多个分支需要建多个组。
 - 不会自动创建会话；点击「打开并新建会话」由 DSH 打开该工作区的空白新会话（第一条消息提交后成为正式会话）。
 - 删除 pw 组会保留 Git 分支和 DSH 会话记录（会话显示在「未分组」）；不会删除源仓库。非 pw 的 DSH 工作区删除只移除登记，不删除其目录。
+- 「变更文件」的基线是当前 `HEAD`，不是 DSH 内置按对话轮次快照的 `workspaceChanges.summary`；已提交的历史改动不在列表里。单个文本文件超过内置默认的 2 MB 或内容为二进制时只显示无法比较提示；复用内置 `dsh-workspace-changes` 的模块路径，在 DSH `0.4.0-rc.1` 上验证。
 - `pw add` 的 10 分钟超时只终止直接子进程；极少数情况下旧 git 子进程可能仍在运行，此时请稍后再试或检查 `pw list`。
 - 由 pw 建出的组目录本身不是 git 仓库：DSH 内置的 worktree 工具/变更请求面板在这里不适用；本面板的创建、列表不依赖它们。
 
@@ -119,11 +124,13 @@ npm run check     # node --check index.js
 目录：
 
 ```text
-index.js              Host 入口：路由、任务、DSH workspace 登记
+index.js              Host 入口：路由、任务、DSH workspace 登记/删除、变更文件路由
 lib/pw.js             只读 git/pw 状态读取与参数校验/拼装
+lib/workspace-changes.js 复用 DSH 内置 workspace-changes helpers 的多仓库变更适配
 vendor/pw.mjs         随包分发的 pw CLI（支持 --root / PW_ROOT）
 src/client/index.jsx  Client 入口：locale、main panel、左侧 panellist icon
 src/client/page.jsx   面板组件
+src/client/WorkspaceChangesDialog.jsx 按仓库分组的变更文件与 diff 弹窗
 src/client/logic.js   纯逻辑（分支判定、模板、名称校验）
 src/client/api.js     同源 API 封装
 src/client/styles.css 主题 token 样式

@@ -60,3 +60,16 @@ export function deleteWorkspace(root, target) {
     body: JSON.stringify({ ...target, root }),
   });
 }
+
+/** List uncommitted working-tree changes of every repository in one pw group. */
+export function getGroupChanges(root, name) {
+  const query = new URLSearchParams({ root, name });
+  return call(`/changes?${query.toString()}`);
+}
+
+/** Read one changed file's before/after diff using the built-in workspace-changes data shape. */
+export function getChangeDiff(root, name, repo, path, oldPath) {
+  const query = new URLSearchParams({ root, name, repo, path });
+  if (typeof oldPath === "string" && oldPath !== "") query.set("oldPath", oldPath);
+  return call(`/changes/diff?${query.toString()}`);
+}

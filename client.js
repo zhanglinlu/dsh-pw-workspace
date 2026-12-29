@@ -38,10 +38,10 @@ __export(index_exports, {
   inject: () => inject
 });
 module.exports = __toCommonJS(index_exports);
-var import_react3 = __toESM(require("react"), 1);
+var import_react4 = __toESM(require("react"), 1);
 
 // src/client/page.jsx
-var import_react2 = __toESM(require("react"), 1);
+var import_react3 = __toESM(require("react"), 1);
 
 // src/client/styles.css
 var styles_default = `/* dsh-pw-workspace \u2014 colors come from the host's --dsw-alias-* tokens. */
@@ -1183,6 +1183,219 @@ var styles_default = `/* dsh-pw-workspace \u2014 colors come from the host's --d
   gap: 8px;
 }
 
+.dspw-modal-wide {
+  width: min(100%, 980px);
+}
+
+.dspw-changes-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.dspw-changes-head-copy {
+  flex: 1;
+  min-width: 0;
+}
+
+.dspw-changes-subtitle {
+  margin: 2px 0 0;
+  color: var(--dsw-alias-label-secondary, #b6b8bb);
+  font-size: 11.5px;
+  line-height: 17px;
+  overflow-wrap: anywhere;
+}
+
+.dspw-changes-head-actions {
+  display: flex;
+  align-items: center;
+  flex: none;
+  gap: 6px;
+}
+
+.dspw-changes-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.dspw-changes-count {
+  color: var(--dsw-alias-label-secondary, #b6b8bb);
+  font-size: 11.5px;
+  line-height: 17px;
+}
+
+.dspw-changes-state {
+  margin: 0;
+  color: var(--dsw-alias-label-secondary, #b6b8bb);
+  font-size: 12px;
+  line-height: 18px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.dspw-changes-repos {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.dspw-changes-repo {
+  min-width: 0;
+  padding: 10px 12px;
+  border: 1px solid var(--dsw-alias-border-l1, #34363b);
+  border-radius: 8px;
+  background: var(--dsw-alias-bg-base, #1e1f22);
+}
+
+.dspw-changes-repo-head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  margin-bottom: 5px;
+}
+
+.dspw-changes-repo-name {
+  margin: 0;
+  color: var(--dsw-alias-label-primary, #ddd);
+  font-size: 13px;
+  line-height: 20px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.dspw-changes-repo-count {
+  color: var(--dsw-alias-label-secondary, #b6b8bb);
+  font-size: 11px;
+  line-height: 16px;
+}
+
+.dspw-change-files {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.dspw-change-file {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  padding: 5px 8px;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--dsw-alias-label-primary, #ddd);
+  text-align: left;
+  cursor: pointer;
+}
+
+.dspw-change-file:hover {
+  background: var(--dsw-alias-bg-layer-2, #26282c);
+}
+
+.dspw-change-file-main {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.dspw-change-file-path {
+  overflow-wrap: anywhere;
+  color: var(--dsw-alias-label-primary, #ddd);
+}
+
+.dspw-change-file-old {
+  overflow-wrap: anywhere;
+  color: var(--dsw-alias-label-secondary, #b6b8bb);
+  font-size: 11px;
+  line-height: 16px;
+}
+
+.dspw-change-file-stats {
+  display: flex;
+  align-items: center;
+  flex: none;
+  gap: 8px;
+  font-size: 11px;
+  line-height: 18px;
+  white-space: nowrap;
+}
+
+.dspw-change-added {
+  color: var(--dsw-alias-state-success-primary, #4fa56f);
+}
+
+.dspw-change-deleted {
+  color: var(--dsw-alias-state-error-primary, #d05858);
+}
+
+.dspw-diff {
+  min-width: 0;
+  max-height: 60vh;
+  overflow: auto;
+  border: 1px solid var(--dsw-alias-border-l1, #34363b);
+  border-radius: 8px;
+  background: var(--dsw-alias-bg-base, #1e1f22);
+  font-family: var(--ds-font-family-code, var(--dsw-font-mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace));
+  font-size: 12px;
+  line-height: 18px;
+}
+
+.dspw-diff-hunk + .dspw-diff-hunk {
+  border-top: 1px solid var(--dsw-alias-border-l1, #34363b);
+}
+
+.dspw-diff-hunk-head {
+  padding: 3px 8px;
+  color: var(--dsw-alias-label-secondary, #b6b8bb);
+  background: var(--dsw-alias-bg-layer-2, #26282c);
+  white-space: pre;
+}
+
+.dspw-diff-row {
+  display: grid;
+  grid-template-columns: 42px 42px 18px minmax(0, 1fr);
+  min-width: 0;
+}
+
+.dspw-diff-row[data-kind="add"] {
+  background: color-mix(in srgb, var(--dsw-alias-state-success-primary, #4fa56f) 14%, transparent);
+}
+
+.dspw-diff-row[data-kind="del"] {
+  background: color-mix(in srgb, var(--dsw-alias-state-error-primary, #d05858) 14%, transparent);
+}
+
+.dspw-diff-num {
+  padding: 0 6px;
+  color: var(--dsw-alias-label-secondary, #b6b8bb);
+  font-size: 11px;
+  text-align: right;
+  user-select: none;
+}
+
+.dspw-diff-sign {
+  text-align: center;
+  user-select: none;
+}
+
+.dspw-diff-text {
+  min-width: 0;
+  padding-right: 10px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
 /* ---------- narrow layouts ---------- */
 
 @media (max-width: 1040px) {
@@ -1274,6 +1487,15 @@ function deleteWorkspace(root, target) {
     headers: { "content-type": "application/json" },
     body: JSON.stringify({ ...target, root })
   });
+}
+function getGroupChanges(root, name) {
+  const query = new URLSearchParams({ root, name });
+  return call(`/changes?${query.toString()}`);
+}
+function getChangeDiff(root, name, repo, path, oldPath) {
+  const query = new URLSearchParams({ root, name, repo, path });
+  if (typeof oldPath === "string" && oldPath !== "") query.set("oldPath", oldPath);
+  return call(`/changes/diff?${query.toString()}`);
 }
 
 // src/client/BranchCombobox.jsx
@@ -1396,6 +1618,28 @@ function filterBranchCandidates(branches, query) {
   });
   ranked.sort((left, right) => right.score - left.score || left.index - right.index);
   return ranked.map((entry) => entry.branch);
+}
+function changeDiffRows(hunk) {
+  let oldLine = Number(hunk?.oldStart ?? 0);
+  let newLine = Number(hunk?.newStart ?? 0);
+  return (hunk?.lines ?? []).map((line) => {
+    const sign = String(line)[0];
+    const text = String(line).slice(1);
+    if (sign === "+") {
+      const row2 = { kind: "add", oldLine: null, newLine, sign, text };
+      newLine += 1;
+      return row2;
+    }
+    if (sign === "-") {
+      const row2 = { kind: "del", oldLine, newLine: null, sign, text };
+      oldLine += 1;
+      return row2;
+    }
+    const row = { kind: "context", oldLine, newLine, sign: " ", text };
+    oldLine += 1;
+    newLine += 1;
+    return row;
+  });
 }
 function validateName(value) {
   const name = String(value ?? "").trim();
@@ -1578,8 +1822,200 @@ function BranchCombobox({
   ] });
 }
 
-// src/client/page.jsx
+// src/client/WorkspaceChangesDialog.jsx
+var import_react2 = __toESM(require("react"), 1);
 var import_jsx_runtime2 = require("react/jsx-runtime");
+function errorMessage(error) {
+  return error instanceof Error ? error.message : String(error);
+}
+function ChangeDiffView({ diff, t }) {
+  if (diff.kind === "binary") {
+    return /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("p", { className: "dspw-changes-state", children: t("changesDiffBinary") });
+  }
+  if (diff.kind === "oversized") {
+    return /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("p", { className: "dspw-changes-state", children: t("changesDiffOversized") });
+  }
+  if (diff.hunks.length === 0) {
+    return /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("p", { className: "dspw-changes-state", children: t("changesNoDiff") });
+  }
+  return /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("div", { className: "dspw-diff", role: "region", "aria-label": t("changesDiffRegion", { path: diff.display }), children: [
+    diff.coarse ? /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("p", { className: "dspw-changes-state dspw-warn-hint", children: t("changesDiffCoarse") }) : null,
+    diff.hunks.map((hunk, index) => /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("section", { className: "dspw-diff-hunk", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("div", { className: "dspw-diff-hunk-head", children: `@@ -${hunk.oldStart},${hunk.oldLines} +${hunk.newStart},${hunk.newLines} @@` }),
+      changeDiffRows(hunk).map((row, rowIndex) => /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("div", { className: "dspw-diff-row", "data-kind": row.kind, children: [
+        /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("span", { className: "dspw-diff-num", children: row.oldLine ?? "" }),
+        /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("span", { className: "dspw-diff-num", children: row.newLine ?? "" }),
+        /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("span", { className: "dspw-diff-sign", children: row.sign }),
+        /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("span", { className: "dspw-diff-text", children: row.text === "" ? " " : row.text })
+      ] }, rowIndex))
+    ] }, index))
+  ] });
+}
+function WorkspaceChangesDialog({ root, groupName, onClose, t }) {
+  const [data, setData] = import_react2.default.useState(null);
+  const [loading, setLoading] = import_react2.default.useState(true);
+  const [error, setError] = import_react2.default.useState(null);
+  const [selected, setSelected] = import_react2.default.useState(null);
+  const [diff, setDiff] = import_react2.default.useState(null);
+  const [diffLoading, setDiffLoading] = import_react2.default.useState(false);
+  const [diffError, setDiffError] = import_react2.default.useState(null);
+  const summarySeq = import_react2.default.useRef(0);
+  const diffSeq = import_react2.default.useRef(0);
+  const closeRef = import_react2.default.useRef(null);
+  const titleId = `dspw-changes-title-${import_react2.default.useId().replace(/[^a-zA-Z0-9_-]/g, "")}`;
+  const loadSummary = import_react2.default.useCallback(async () => {
+    const seq = ++summarySeq.current;
+    setLoading(true);
+    setError(null);
+    try {
+      const next = await getGroupChanges(root, groupName);
+      if (seq === summarySeq.current) setData(next);
+    } catch (caught) {
+      if (seq === summarySeq.current) setError(errorMessage(caught));
+    } finally {
+      if (seq === summarySeq.current) setLoading(false);
+    }
+  }, [root, groupName]);
+  import_react2.default.useEffect(() => {
+    void loadSummary();
+    return () => {
+      summarySeq.current += 1;
+      diffSeq.current += 1;
+    };
+  }, [loadSummary]);
+  import_react2.default.useEffect(() => {
+    closeRef.current?.focus();
+  }, []);
+  import_react2.default.useEffect(() => {
+    function handleKeyDown(event) {
+      if (event.key !== "Escape") return;
+      event.preventDefault();
+      event.stopPropagation();
+      onClose();
+    }
+    document.addEventListener("keydown", handleKeyDown);
+    return () => document.removeEventListener("keydown", handleKeyDown);
+  }, [onClose]);
+  async function openFile(repo, file) {
+    const seq = ++diffSeq.current;
+    setSelected({ repo, file });
+    setDiff(null);
+    setDiffError(null);
+    setDiffLoading(true);
+    try {
+      const next = await getChangeDiff(root, groupName, repo, file.path, file.oldPath);
+      if (seq === diffSeq.current) setDiff(next);
+    } catch (caught) {
+      if (seq === diffSeq.current) setDiffError(errorMessage(caught));
+    } finally {
+      if (seq === diffSeq.current) setDiffLoading(false);
+    }
+  }
+  function backToList() {
+    diffSeq.current += 1;
+    setSelected(null);
+    setDiff(null);
+    setDiffError(null);
+    setDiffLoading(false);
+  }
+  const repositories = data?.repositories ?? [];
+  const totalFiles = repositories.reduce((sum, repo) => sum + (repo.error === null ? repo.files.length : 0), 0);
+  return /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
+    "div",
+    {
+      className: "dspw-modal-backdrop",
+      onMouseDown: (event) => {
+        if (event.target === event.currentTarget) onClose();
+      },
+      children: /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("div", { className: "dspw-modal dspw-modal-wide", role: "dialog", "aria-modal": "true", "aria-labelledby": titleId, children: [
+        /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("header", { className: "dspw-changes-head", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("div", { className: "dspw-changes-head-copy", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("h2", { className: "dspw-modal-title", id: titleId, children: t("changesTitle") }),
+            /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("p", { className: "dspw-changes-subtitle dspw-mono", children: selected === null ? groupName : `${selected.repo} / ${selected.file.display}` })
+          ] }),
+          /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("div", { className: "dspw-changes-head-actions", children: [
+            selected !== null ? /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("button", { type: "button", className: "dspw-btn dspw-btn-small", onClick: backToList, children: t("changesBack") }) : null,
+            /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
+              "button",
+              {
+                ref: closeRef,
+                type: "button",
+                className: "dspw-iconbtn",
+                "aria-label": t("close"),
+                onClick: onClose,
+                children: "\xD7"
+              }
+            )
+          ] })
+        ] }),
+        selected === null ? /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)(import_jsx_runtime2.Fragment, { children: [
+          /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("p", { className: "dspw-hint", children: t("changesHint") }),
+          error !== null ? /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("div", { className: "dspw-alert", role: "alert", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("span", { className: "dspw-alert-text", children: t("actionFailed", { message: error }) }),
+            /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("button", { type: "button", className: "dspw-btn", onClick: () => void loadSummary(), disabled: loading, children: t("retry") })
+          ] }) : null,
+          loading && data === null ? /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("p", { className: "dspw-changes-state", role: "status", children: t("changesLoading") }) : null,
+          data !== null ? /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)(import_jsx_runtime2.Fragment, { children: [
+            /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("div", { className: "dspw-changes-toolbar", children: [
+              /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("span", { className: "dspw-changes-count", children: t("changesCount", { n: totalFiles }) }),
+              /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("button", { type: "button", className: "dspw-btn dspw-btn-small", onClick: () => void loadSummary(), disabled: loading, children: loading ? t("refreshing") : t("refresh") })
+            ] }),
+            repositories.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("p", { className: "dspw-changes-state", children: t("changesNoRepos") }) : /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("div", { className: "dspw-changes-repos", children: repositories.map((repo) => /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("section", { className: "dspw-changes-repo", children: [
+              /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("header", { className: "dspw-changes-repo-head", children: [
+                /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("h3", { className: "dspw-changes-repo-name dspw-mono", children: repo.name }),
+                repo.error === null ? /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("span", { className: "dspw-changes-repo-count", children: t("changesCount", { n: repo.files.length }) }) : null
+              ] }),
+              repo.error !== null ? /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("p", { className: "dspw-field-error", children: t("actionFailed", { message: repo.error }) }) : repo.files.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("p", { className: "dspw-hint", children: t("changesRepoEmpty") }) : /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("ul", { className: "dspw-change-files", children: repo.files.map((file) => /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("li", { children: /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)(
+                "button",
+                {
+                  type: "button",
+                  className: "dspw-change-file",
+                  "aria-label": t("changesOpenFile", { repo: repo.name, path: file.display }),
+                  onClick: () => void openFile(repo.name, file),
+                  children: [
+                    /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("span", { className: "dspw-change-file-main", children: [
+                      /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("span", { className: "dspw-change-file-path dspw-mono", children: file.display }),
+                      file.oldPath !== void 0 ? /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("span", { className: "dspw-change-file-old dspw-mono", children: t("changesRenamedFrom", { path: file.oldPath }) }) : null
+                    ] }),
+                    /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("span", { className: "dspw-change-file-stats", children: file.binary === true ? /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("span", { className: "dspw-changes-state", children: t("changesFileBinary") }) : /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)(import_jsx_runtime2.Fragment, { children: [
+                      /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("span", { className: "dspw-change-added", children: [
+                        "+",
+                        file.added
+                      ] }),
+                      /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("span", { className: "dspw-change-deleted", children: [
+                        "-",
+                        file.deleted
+                      ] })
+                    ] }) })
+                  ]
+                }
+              ) }, `${file.oldPath ?? ""}:${file.path}`)) })
+            ] }, repo.name)) })
+          ] }) : null
+        ] }) : /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)(import_jsx_runtime2.Fragment, { children: [
+          diffLoading ? /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("p", { className: "dspw-changes-state", role: "status", children: t("changesLoadingDiff") }) : null,
+          diffError !== null ? /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("div", { className: "dspw-alert", role: "alert", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("span", { className: "dspw-alert-text", children: t("actionFailed", { message: diffError }) }),
+            /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
+              "button",
+              {
+                type: "button",
+                className: "dspw-btn",
+                onClick: () => void openFile(selected.repo, selected.file),
+                disabled: diffLoading,
+                children: t("retry")
+              }
+            )
+          ] }) : null,
+          diff !== null ? /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(ChangeDiffView, { diff, t }) : null
+        ] })
+      ] })
+    }
+  );
+}
+
+// src/client/page.jsx
+var import_jsx_runtime3 = require("react/jsx-runtime");
 var NAME_ISSUE_KEYS = {
   empty: "nameEmpty",
   tooLong: "nameTooLong",
@@ -1622,7 +2058,7 @@ function saveRoot(root) {
   } catch {
   }
 }
-function errorMessage(error) {
+function errorMessage2(error) {
   return error instanceof Error ? error.message : String(error);
 }
 function joinDisplayPath(base, name) {
@@ -1630,9 +2066,9 @@ function joinDisplayPath(base, name) {
   return `${base.replace(/[\\/]+$/, "")}${separator}${name}`;
 }
 function Segmented({ label, value, options, onChange, disabled }) {
-  return /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("div", { className: "dspw-segmented-field", children: [
-    /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("span", { className: "dspw-label", children: label }),
-    /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("div", { className: "dspw-segmented", role: "group", "aria-label": label, children: options.map((option) => /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
+  return /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("div", { className: "dspw-segmented-field", children: [
+    /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("span", { className: "dspw-label", children: label }),
+    /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("div", { className: "dspw-segmented", role: "group", "aria-label": label, children: options.map((option) => /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
       "button",
       {
         type: "button",
@@ -1647,34 +2083,35 @@ function Segmented({ label, value, options, onChange, disabled }) {
   ] });
 }
 function PwWorkspacesPage({ ctx, t, initialData = null }) {
-  const [root, setRoot] = import_react2.default.useState(() => initialData?.root ?? readSavedRoot());
-  const [data, setData] = import_react2.default.useState(initialData);
-  const [loading, setLoading] = import_react2.default.useState(initialData === null);
-  const [loadError, setLoadError] = import_react2.default.useState(null);
-  const [refreshing, setRefreshing] = import_react2.default.useState(false);
-  const [pickingRoot, setPickingRoot] = import_react2.default.useState(false);
-  const [name, setName] = import_react2.default.useState("");
-  const [selected, setSelected] = import_react2.default.useState([]);
-  const [branchMode, setBranchMode] = import_react2.default.useState("unified");
-  const [unifiedBranch, setUnifiedBranch] = import_react2.default.useState("");
-  const [perRepoBranch, setPerRepoBranch] = import_react2.default.useState({});
-  const [sourceMode, setSourceMode] = import_react2.default.useState("perRepo");
-  const [unifiedSource, setUnifiedSource] = import_react2.default.useState("");
-  const [perRepoSource, setPerRepoSource] = import_react2.default.useState({});
-  const [search, setSearch] = import_react2.default.useState("");
-  const [job, setJob] = import_react2.default.useState(null);
-  const [pollError, setPollError] = import_react2.default.useState(null);
-  const [busy, setBusy] = import_react2.default.useState(false);
-  const [submitError, setSubmitError] = import_react2.default.useState(null);
-  const [notice, setNotice] = import_react2.default.useState(null);
-  const [actionError, setActionError] = import_react2.default.useState(null);
-  const [pendingAction, setPendingAction] = import_react2.default.useState("");
-  const [deleteDialog, setDeleteDialog] = import_react2.default.useState(null);
-  const noticeRef = import_react2.default.useRef(null);
-  const deleteCancelRef = import_react2.default.useRef(null);
-  const uid = import_react2.default.useId().replace(/[^a-zA-Z0-9_-]/g, "");
-  const reloadSeq = import_react2.default.useRef(0);
-  const reload = import_react2.default.useCallback(async () => {
+  const [root, setRoot] = import_react3.default.useState(() => initialData?.root ?? readSavedRoot());
+  const [data, setData] = import_react3.default.useState(initialData);
+  const [loading, setLoading] = import_react3.default.useState(initialData === null);
+  const [loadError, setLoadError] = import_react3.default.useState(null);
+  const [refreshing, setRefreshing] = import_react3.default.useState(false);
+  const [pickingRoot, setPickingRoot] = import_react3.default.useState(false);
+  const [name, setName] = import_react3.default.useState("");
+  const [selected, setSelected] = import_react3.default.useState([]);
+  const [branchMode, setBranchMode] = import_react3.default.useState("unified");
+  const [unifiedBranch, setUnifiedBranch] = import_react3.default.useState("");
+  const [perRepoBranch, setPerRepoBranch] = import_react3.default.useState({});
+  const [sourceMode, setSourceMode] = import_react3.default.useState("perRepo");
+  const [unifiedSource, setUnifiedSource] = import_react3.default.useState("");
+  const [perRepoSource, setPerRepoSource] = import_react3.default.useState({});
+  const [search, setSearch] = import_react3.default.useState("");
+  const [job, setJob] = import_react3.default.useState(null);
+  const [pollError, setPollError] = import_react3.default.useState(null);
+  const [busy, setBusy] = import_react3.default.useState(false);
+  const [submitError, setSubmitError] = import_react3.default.useState(null);
+  const [notice, setNotice] = import_react3.default.useState(null);
+  const [actionError, setActionError] = import_react3.default.useState(null);
+  const [pendingAction, setPendingAction] = import_react3.default.useState("");
+  const [deleteDialog, setDeleteDialog] = import_react3.default.useState(null);
+  const [changesGroup, setChangesGroup] = import_react3.default.useState(null);
+  const noticeRef = import_react3.default.useRef(null);
+  const deleteCancelRef = import_react3.default.useRef(null);
+  const uid = import_react3.default.useId().replace(/[^a-zA-Z0-9_-]/g, "");
+  const reloadSeq = import_react3.default.useRef(0);
+  const reload = import_react3.default.useCallback(async () => {
     if (root === "") return null;
     const seq = ++reloadSeq.current;
     try {
@@ -1693,7 +2130,7 @@ function PwWorkspacesPage({ ctx, t, initialData = null }) {
       return null;
     }
   }, [root]);
-  import_react2.default.useEffect(() => {
+  import_react3.default.useEffect(() => {
     let alive = true;
     if (root === "") {
       setLoading(false);
@@ -1705,7 +2142,7 @@ function PwWorkspacesPage({ ctx, t, initialData = null }) {
     setData(null);
     setLoadError(null);
     reload().catch((error) => {
-      if (alive) setLoadError(errorMessage(error));
+      if (alive) setLoadError(errorMessage2(error));
     }).finally(() => {
       if (alive) setLoading(false);
     });
@@ -1713,12 +2150,12 @@ function PwWorkspacesPage({ ctx, t, initialData = null }) {
       alive = false;
     };
   }, [reload, root]);
-  const handleRefresh = import_react2.default.useCallback(async () => {
+  const handleRefresh = import_react3.default.useCallback(async () => {
     setRefreshing(true);
     try {
       await reload();
     } catch (error) {
-      setLoadError(errorMessage(error));
+      setLoadError(errorMessage2(error));
     } finally {
       setRefreshing(false);
     }
@@ -1744,12 +2181,12 @@ function PwWorkspacesPage({ ctx, t, initialData = null }) {
       setSubmitError(null);
       setRoot(nextRoot);
     } catch (error) {
-      setActionError(t("actionFailed", { message: errorMessage(error) }));
+      setActionError(t("actionFailed", { message: errorMessage2(error) }));
     } finally {
       setPickingRoot(false);
     }
   }
-  const finishJob = import_react2.default.useCallback(
+  const finishJob = import_react3.default.useCallback(
     async (next) => {
       const result = next.result;
       saveJobId(null);
@@ -1774,12 +2211,12 @@ function PwWorkspacesPage({ ctx, t, initialData = null }) {
       try {
         await reload();
       } catch (error) {
-        setLoadError(errorMessage(error));
+        setLoadError(errorMessage2(error));
       }
     },
     [reload]
   );
-  import_react2.default.useEffect(() => {
+  import_react3.default.useEffect(() => {
     if (job === null || job.state !== "running") return void 0;
     const jobId = job.id;
     let alive = true;
@@ -1812,7 +2249,7 @@ function PwWorkspacesPage({ ctx, t, initialData = null }) {
           }
           return;
         }
-        setPollError(t("pollRetry", { message: errorMessage(error) }));
+        setPollError(t("pollRetry", { message: errorMessage2(error) }));
         setJob((previous) => previous !== null && previous.id === jobId ? { ...previous } : previous);
       }
     }, 500);
@@ -1821,7 +2258,7 @@ function PwWorkspacesPage({ ctx, t, initialData = null }) {
       window.clearTimeout(timer);
     };
   }, [job, reload, finishJob, t]);
-  import_react2.default.useEffect(() => {
+  import_react3.default.useEffect(() => {
     const saved = readSavedJobId();
     if (saved === null || saved === "") return void 0;
     let alive = true;
@@ -1837,7 +2274,7 @@ function PwWorkspacesPage({ ctx, t, initialData = null }) {
             try {
               await reload();
             } catch (error) {
-              setLoadError(errorMessage(error));
+              setLoadError(errorMessage2(error));
             }
           }
         }
@@ -1847,7 +2284,7 @@ function PwWorkspacesPage({ ctx, t, initialData = null }) {
           saveJobId(null);
           setSubmitError(t("jobLost"));
         } else {
-          setPollError(t("pollRetry", { message: errorMessage(error) }));
+          setPollError(t("pollRetry", { message: errorMessage2(error) }));
           setJob({ id: saved, state: "running", phase: "check", logs: "", error: null, result: null, plan: {} });
         }
       }
@@ -1856,7 +2293,7 @@ function PwWorkspacesPage({ ctx, t, initialData = null }) {
       alive = false;
     };
   }, [finishJob, reload, t]);
-  import_react2.default.useEffect(() => {
+  import_react3.default.useEffect(() => {
     if (notice === null) return;
     const node = noticeRef.current;
     if (node !== null && typeof node.scrollIntoView === "function") {
@@ -1864,7 +2301,7 @@ function PwWorkspacesPage({ ctx, t, initialData = null }) {
     }
   }, [notice]);
   const deleteDialogOpen = deleteDialog !== null;
-  import_react2.default.useEffect(() => {
+  import_react3.default.useEffect(() => {
     if (!deleteDialogOpen) return void 0;
     const previous = document.activeElement;
     deleteCancelRef.current?.focus();
@@ -2001,7 +2438,7 @@ function PwWorkspacesPage({ ctx, t, initialData = null }) {
       saveJobId(created.id);
       setJob(created);
     } catch (error) {
-      setSubmitError(errorMessage(error));
+      setSubmitError(errorMessage2(error));
       try {
         await reload();
       } catch {
@@ -2015,7 +2452,7 @@ function PwWorkspacesPage({ ctx, t, initialData = null }) {
     try {
       await ctx.uiWorkspace.openWorkspace(workspaceId);
     } catch (error) {
-      setActionError(t("actionFailed", { message: errorMessage(error) }));
+      setActionError(t("actionFailed", { message: errorMessage2(error) }));
     }
   }
   async function handleRegister(groupName, groupPath) {
@@ -2032,7 +2469,7 @@ function PwWorkspacesPage({ ctx, t, initialData = null }) {
       });
       await reload();
     } catch (error) {
-      setActionError(t("actionFailed", { message: errorMessage(error) }));
+      setActionError(t("actionFailed", { message: errorMessage2(error) }));
     } finally {
       setPendingAction("");
     }
@@ -2091,11 +2528,11 @@ function PwWorkspacesPage({ ctx, t, initialData = null }) {
       try {
         await reload();
       } catch (error) {
-        setLoadError(errorMessage(error));
+        setLoadError(errorMessage2(error));
       }
     } catch (error) {
       setDeleteDialog(
-        (current) => current === null ? null : { ...current, pending: false, error: errorMessage(error) }
+        (current) => current === null ? null : { ...current, pending: false, error: errorMessage2(error) }
       );
       try {
         await reload();
@@ -2136,21 +2573,21 @@ function PwWorkspacesPage({ ctx, t, initialData = null }) {
     }
   }
   if (root !== "" && data === null && loadError === null) {
-    return /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("div", { className: "dspw-root", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("style", { "data-dsh-pw-workspace": true, children: styles_default }),
-      /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("div", { className: "dspw-center", children: t("loading") })
+    return /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("div", { className: "dspw-root", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("style", { "data-dsh-pw-workspace": true, children: styles_default }),
+      /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("div", { className: "dspw-center", children: t("loading") })
     ] });
   }
-  return /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("div", { className: "dspw-root", children: [
-    /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("style", { "data-dsh-pw-workspace": true, children: styles_default }),
-    /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("div", { className: "dspw-shell", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("header", { className: "dspw-top", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("div", { className: "dspw-top-copy", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("h1", { className: "dspw-title", children: t("title") }),
-          /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("p", { className: "dspw-subtitle", children: t("subtitle") })
+  return /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("div", { className: "dspw-root", children: [
+    /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("style", { "data-dsh-pw-workspace": true, children: styles_default }),
+    /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("div", { className: "dspw-shell", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("header", { className: "dspw-top", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("div", { className: "dspw-top-copy", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("h1", { className: "dspw-title", children: t("title") }),
+          /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("p", { className: "dspw-subtitle", children: t("subtitle") })
         ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("div", { className: "dspw-top-actions", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
+        /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("div", { className: "dspw-top-actions", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
             "button",
             {
               type: "button",
@@ -2160,14 +2597,14 @@ function PwWorkspacesPage({ ctx, t, initialData = null }) {
               children: refreshing ? t("refreshing") : t("refresh")
             }
           ),
-          /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("button", { type: "button", className: "dspw-btn", onClick: () => ctx.layout.selectPanel(null), children: t("back") })
+          /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("button", { type: "button", className: "dspw-btn", onClick: () => ctx.layout.selectPanel(null), children: t("back") })
         ] })
       ] }),
-      /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("div", { className: "dspw-rootbar", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("span", { className: "dspw-label", children: t("rootLabel") }),
-        /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("span", { className: "dspw-mono dspw-rootbar-path", children: root === "" ? t("rootNotChosen") : root }),
-        /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("span", { className: "dspw-spacer" }),
-        /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
+      /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("div", { className: "dspw-rootbar", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("span", { className: "dspw-label", children: t("rootLabel") }),
+        /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("span", { className: "dspw-mono dspw-rootbar-path", children: root === "" ? t("rootNotChosen") : root }),
+        /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("span", { className: "dspw-spacer" }),
+        /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
           "button",
           {
             type: "button",
@@ -2178,15 +2615,15 @@ function PwWorkspacesPage({ ctx, t, initialData = null }) {
           }
         )
       ] }),
-      loadError !== null ? /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("div", { className: "dspw-alert", "data-tone": "error", role: "alert", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("span", { className: "dspw-alert-text", children: t("loadFailed", { message: loadError }) }),
-        /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("button", { type: "button", className: "dspw-btn", onClick: () => void handleRefresh(), disabled: refreshing, children: t("retry") })
+      loadError !== null ? /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("div", { className: "dspw-alert", "data-tone": "error", role: "alert", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("span", { className: "dspw-alert-text", children: t("loadFailed", { message: loadError }) }),
+        /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("button", { type: "button", className: "dspw-btn", onClick: () => void handleRefresh(), disabled: refreshing, children: t("retry") })
       ] }) : null,
-      root === "" ? /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("section", { className: "dspw-card", "aria-labelledby": `dspw-rootpick-title-${uid}`, children: [
-        /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("header", { className: "dspw-card-head", children: /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("h2", { id: `dspw-rootpick-title-${uid}`, className: "dspw-card-title", children: t("selectRootTitle") }) }),
-        /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("div", { className: "dspw-card-body", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("p", { className: "dspw-hint", children: t("selectRootDescription") }),
-          /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("div", { children: /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
+      root === "" ? /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("section", { className: "dspw-card", "aria-labelledby": `dspw-rootpick-title-${uid}`, children: [
+        /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("header", { className: "dspw-card-head", children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("h2", { id: `dspw-rootpick-title-${uid}`, className: "dspw-card-title", children: t("selectRootTitle") }) }),
+        /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("div", { className: "dspw-card-body", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("p", { className: "dspw-hint", children: t("selectRootDescription") }),
+          /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("div", { children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
             "button",
             {
               type: "button",
@@ -2198,15 +2635,15 @@ function PwWorkspacesPage({ ctx, t, initialData = null }) {
           ) })
         ] })
       ] }) : null,
-      data !== null ? /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)(import_jsx_runtime2.Fragment, { children: [
-        data.pwReady === false ? /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("div", { className: "dspw-alert", "data-tone": "error", role: "alert", children: t("pwMissing", { path: data.pwScript }) }) : null,
-        notice !== null ? /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("div", { className: "dspw-notice", role: "status", ref: noticeRef, children: [
-          /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("div", { className: "dspw-notice-copy", children: [
-            /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("p", { className: "dspw-notice-title", children: notice.kind === "created" ? t("successCreated", { name: notice.name }) : notice.kind === "registered" ? t("registeredNotice", { name: notice.name }) : notice.removedWorktrees === true ? t("deletedPwNotice", { name: notice.name }) : t("deletedWorkspaceNotice", { name: notice.name }) }),
-            notice.path !== "" ? /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("p", { className: "dspw-notice-path dspw-mono", children: t("successPath", { path: notice.path }) }) : null,
-            notice.warning ? /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("p", { className: "dspw-notice-path dspw-warn-hint", children: notice.warning }) : null
+      data !== null ? /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)(import_jsx_runtime3.Fragment, { children: [
+        data.pwReady === false ? /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("div", { className: "dspw-alert", "data-tone": "error", role: "alert", children: t("pwMissing", { path: data.pwScript }) }) : null,
+        notice !== null ? /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("div", { className: "dspw-notice", role: "status", ref: noticeRef, children: [
+          /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("div", { className: "dspw-notice-copy", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("p", { className: "dspw-notice-title", children: notice.kind === "created" ? t("successCreated", { name: notice.name }) : notice.kind === "registered" ? t("registeredNotice", { name: notice.name }) : notice.removedWorktrees === true ? t("deletedPwNotice", { name: notice.name }) : t("deletedWorkspaceNotice", { name: notice.name }) }),
+            notice.path !== "" ? /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("p", { className: "dspw-notice-path dspw-mono", children: t("successPath", { path: notice.path }) }) : null,
+            notice.warning ? /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("p", { className: "dspw-notice-path dspw-warn-hint", children: notice.warning }) : null
           ] }),
-          notice.workspaceId !== null ? /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
+          notice.workspaceId !== null ? /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
             "button",
             {
               type: "button",
@@ -2215,7 +2652,7 @@ function PwWorkspacesPage({ ctx, t, initialData = null }) {
               children: t("openWorkspace")
             }
           ) : null,
-          /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
+          /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
             "button",
             {
               type: "button",
@@ -2226,14 +2663,14 @@ function PwWorkspacesPage({ ctx, t, initialData = null }) {
             }
           )
         ] }) : null,
-        /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("div", { className: "dspw-grid", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("section", { className: "dspw-card", "aria-labelledby": `dspw-form-title-${uid}`, children: [
-            /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("header", { className: "dspw-card-head", children: /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("h2", { id: `dspw-form-title-${uid}`, className: "dspw-card-title", children: t("formTitle") }) }),
-            /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("div", { className: "dspw-card-body", children: [
-              /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("fieldset", { className: "dspw-fieldset", disabled: jobRunning || busy, children: [
-                /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("div", { className: "dspw-field", children: [
-                  /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("label", { className: "dspw-label", htmlFor: `dspw-name-${uid}`, children: t("nameLabel") }),
-                  /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
+        /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("div", { className: "dspw-grid", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("section", { className: "dspw-card", "aria-labelledby": `dspw-form-title-${uid}`, children: [
+            /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("header", { className: "dspw-card-head", children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("h2", { id: `dspw-form-title-${uid}`, className: "dspw-card-title", children: t("formTitle") }) }),
+            /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("div", { className: "dspw-card-body", children: [
+              /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("fieldset", { className: "dspw-fieldset", disabled: jobRunning || busy, children: [
+                /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("div", { className: "dspw-field", children: [
+                  /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("label", { className: "dspw-label", htmlFor: `dspw-name-${uid}`, children: t("nameLabel") }),
+                  /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
                     "input",
                     {
                       id: `dspw-name-${uid}`,
@@ -2246,15 +2683,15 @@ function PwWorkspacesPage({ ctx, t, initialData = null }) {
                       "aria-invalid": nameIssueText !== ""
                     }
                   ),
-                  nameIssueText !== "" ? /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("p", { className: "dspw-field-error", role: "alert", children: nameIssueText }) : null,
-                  /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("p", { className: "dspw-pathhint", children: trimmedName !== "" ? t("pathPreview", { path: joinDisplayPath(data.worktreeBase, trimmedName) }) : t("pathPreviewIdle") })
+                  nameIssueText !== "" ? /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("p", { className: "dspw-field-error", role: "alert", children: nameIssueText }) : null,
+                  /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("p", { className: "dspw-pathhint", children: trimmedName !== "" ? t("pathPreview", { path: joinDisplayPath(data.worktreeBase, trimmedName) }) : t("pathPreviewIdle") })
                 ] }),
-                /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("div", { className: "dspw-section", children: [
-                  /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("div", { className: "dspw-section-head", children: [
-                    /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("h3", { className: "dspw-section-title", children: t("repoSection") }),
-                    /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("span", { className: "dspw-count", children: t("repoSelected", { n: selectedRepos.length }) }),
-                    /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("span", { className: "dspw-spacer" }),
-                    /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
+                /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("div", { className: "dspw-section", children: [
+                  /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("div", { className: "dspw-section-head", children: [
+                    /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("h3", { className: "dspw-section-title", children: t("repoSection") }),
+                    /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("span", { className: "dspw-count", children: t("repoSelected", { n: selectedRepos.length }) }),
+                    /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("span", { className: "dspw-spacer" }),
+                    /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
                       "button",
                       {
                         type: "button",
@@ -2264,7 +2701,7 @@ function PwWorkspacesPage({ ctx, t, initialData = null }) {
                         children: t("selectVisible")
                       }
                     ),
-                    /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
+                    /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
                       "button",
                       {
                         type: "button",
@@ -2275,7 +2712,7 @@ function PwWorkspacesPage({ ctx, t, initialData = null }) {
                       }
                     )
                   ] }),
-                  /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
+                  /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
                     "input",
                     {
                       className: "dspw-input dspw-search",
@@ -2286,13 +2723,13 @@ function PwWorkspacesPage({ ctx, t, initialData = null }) {
                       spellCheck: false
                     }
                   ),
-                  /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("div", { className: "dspw-repo-grid", role: "group", "aria-label": t("repoSection"), children: visibleRepos.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("p", { className: "dspw-empty dspw-empty-full", children: repos.length === 0 ? t("repoNone") : t("repoNoneFound") }) : visibleRepos.map((repo) => /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)(
+                  /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("div", { className: "dspw-repo-grid", role: "group", "aria-label": t("repoSection"), children: visibleRepos.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("p", { className: "dspw-empty dspw-empty-full", children: repos.length === 0 ? t("repoNone") : t("repoNoneFound") }) : visibleRepos.map((repo) => /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)(
                     "label",
                     {
                       className: "dspw-repo",
                       "data-checked": selected.includes(repo.name) ? "true" : "false",
                       children: [
-                        /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
+                        /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
                           "input",
                           {
                             type: "checkbox",
@@ -2301,11 +2738,11 @@ function PwWorkspacesPage({ ctx, t, initialData = null }) {
                             onChange: (event) => selectRepo(repo, event.target.checked)
                           }
                         ),
-                        /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("span", { className: "dspw-repo-main", children: [
-                          /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("span", { className: "dspw-repo-name dspw-mono", children: repo.name }),
-                          /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("span", { className: "dspw-repo-meta", children: repo.error !== void 0 ? /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("span", { className: "dspw-field-error", children: t("repoError", { message: repo.error }) }) : /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)(import_jsx_runtime2.Fragment, { children: [
-                            /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("span", { className: "dspw-mono", children: repo.currentBranch ?? (repo.detached ? t("repoDetached") : "\u2014") }),
-                            repo.dirty ? /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("span", { className: "dspw-tag", "data-tone": "warn", children: t("repoDirty") }) : null
+                        /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("span", { className: "dspw-repo-main", children: [
+                          /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("span", { className: "dspw-repo-name dspw-mono", children: repo.name }),
+                          /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("span", { className: "dspw-repo-meta", children: repo.error !== void 0 ? /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("span", { className: "dspw-field-error", children: t("repoError", { message: repo.error }) }) : /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)(import_jsx_runtime3.Fragment, { children: [
+                            /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("span", { className: "dspw-mono", children: repo.currentBranch ?? (repo.detached ? t("repoDetached") : "\u2014") }),
+                            repo.dirty ? /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("span", { className: "dspw-tag", "data-tone": "warn", children: t("repoDirty") }) : null
                           ] }) })
                         ] })
                       ]
@@ -2313,10 +2750,10 @@ function PwWorkspacesPage({ ctx, t, initialData = null }) {
                     repo.name
                   )) })
                 ] }),
-                /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("div", { className: "dspw-section", children: [
-                  /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("h3", { className: "dspw-section-title", children: t("branchSection") }),
-                  /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("div", { className: "dspw-mode-row", children: [
-                    /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
+                /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("div", { className: "dspw-section", children: [
+                  /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("h3", { className: "dspw-section-title", children: t("branchSection") }),
+                  /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("div", { className: "dspw-mode-row", children: [
+                    /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
                       Segmented,
                       {
                         label: t("branchModeLabel"),
@@ -2328,7 +2765,7 @@ function PwWorkspacesPage({ ctx, t, initialData = null }) {
                         ]
                       }
                     ),
-                    /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
+                    /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
                       Segmented,
                       {
                         label: t("sourceModeLabel"),
@@ -2341,9 +2778,9 @@ function PwWorkspacesPage({ ctx, t, initialData = null }) {
                       }
                     )
                   ] }),
-                  branchMode === "unified" ? /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("div", { className: "dspw-field", children: [
-                    /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("label", { className: "dspw-label", htmlFor: `dspw-unified-branch-${uid}`, children: t("branchNameLabel") }),
-                    /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
+                  branchMode === "unified" ? /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("div", { className: "dspw-field", children: [
+                    /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("label", { className: "dspw-label", htmlFor: `dspw-unified-branch-${uid}`, children: t("branchNameLabel") }),
+                    /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
                       BranchCombobox,
                       {
                         id: `dspw-unified-branch-${uid}`,
@@ -2354,12 +2791,12 @@ function PwWorkspacesPage({ ctx, t, initialData = null }) {
                         t
                       }
                     ),
-                    /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("p", { className: "dspw-hint", children: t("branchHint") }),
-                    trimmedName !== "" && unifiedBranch.trim() === "" ? /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("p", { className: "dspw-hint", children: t("branchTemplateHint", { branch: templateBranch }) }) : null
+                    /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("p", { className: "dspw-hint", children: t("branchHint") }),
+                    trimmedName !== "" && unifiedBranch.trim() === "" ? /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("p", { className: "dspw-hint", children: t("branchTemplateHint", { branch: templateBranch }) }) : null
                   ] }) : null,
-                  sourceMode === "unified" ? /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("div", { className: "dspw-field", children: [
-                    /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("label", { className: "dspw-label", htmlFor: `dspw-unified-source-${uid}`, children: t("sourceLabel") }),
-                    /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
+                  sourceMode === "unified" ? /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("div", { className: "dspw-field", children: [
+                    /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("label", { className: "dspw-label", htmlFor: `dspw-unified-source-${uid}`, children: t("sourceLabel") }),
+                    /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
                       BranchCombobox,
                       {
                         id: `dspw-unified-source-${uid}`,
@@ -2370,30 +2807,30 @@ function PwWorkspacesPage({ ctx, t, initialData = null }) {
                         t
                       }
                     ),
-                    /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("p", { className: "dspw-hint", children: t("sourceHint") })
+                    /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("p", { className: "dspw-hint", children: t("sourceHint") })
                   ] }) : null
                 ] }),
-                /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("div", { className: "dspw-section", children: [
-                  /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("div", { className: "dspw-section-head", children: [
-                    /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("h3", { className: "dspw-section-title", children: t("previewTitle") }),
-                    previews.length > 0 && previewErrors.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("span", { className: "dspw-count", children: t("planSummary", { createCount: newCount, checkoutCount }) }) : null
+                /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("div", { className: "dspw-section", children: [
+                  /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("div", { className: "dspw-section-head", children: [
+                    /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("h3", { className: "dspw-section-title", children: t("previewTitle") }),
+                    previews.length > 0 && previewErrors.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("span", { className: "dspw-count", children: t("planSummary", { createCount: newCount, checkoutCount }) }) : null
                   ] }),
-                  previews.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("p", { className: "dspw-empty", children: t("previewEmpty") }) : /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("div", { className: "dspw-plan", children: [
-                    /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("div", { className: "dspw-plan-head", "aria-hidden": "true", children: [
-                      /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("span", { children: t("previewRepo") }),
-                      /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("span", { children: t("previewBranch") }),
-                      /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("span", { children: t("previewSource") })
+                  previews.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("p", { className: "dspw-empty", children: t("previewEmpty") }) : /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("div", { className: "dspw-plan", children: [
+                    /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("div", { className: "dspw-plan-head", "aria-hidden": "true", children: [
+                      /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("span", { children: t("previewRepo") }),
+                      /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("span", { children: t("previewBranch") }),
+                      /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("span", { children: t("previewSource") })
                     ] }),
                     previews.map((item, index) => {
                       const branchFieldId = `dspw-plan-branch-${uid}-${index}`;
                       const sourceFieldId = `dspw-plan-source-${uid}-${index}`;
                       const statusId = `dspw-plan-status-${uid}-${index}`;
                       const invalid = previewHasError(item.preview);
-                      return /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("div", { className: "dspw-plan-row", "data-kind": item.preview.kind, children: [
-                        /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("div", { className: "dspw-plan-repo dspw-mono", children: item.repo.name }),
-                        /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("div", { className: "dspw-plan-cell", children: [
-                          /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("span", { className: "dspw-cell-label", children: t("previewBranch") }),
-                          branchMode === "perRepo" ? /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
+                      return /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("div", { className: "dspw-plan-row", "data-kind": item.preview.kind, children: [
+                        /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("div", { className: "dspw-plan-repo dspw-mono", children: item.repo.name }),
+                        /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("div", { className: "dspw-plan-cell", children: [
+                          /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("span", { className: "dspw-cell-label", children: t("previewBranch") }),
+                          branchMode === "perRepo" ? /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
                             BranchCombobox,
                             {
                               id: branchFieldId,
@@ -2409,11 +2846,11 @@ function PwWorkspacesPage({ ctx, t, initialData = null }) {
                               placeholder: t("branchPlaceholder"),
                               t
                             }
-                          ) : /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("span", { className: "dspw-mono dspw-readonly", children: item.branch || "\u2014" })
+                          ) : /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("span", { className: "dspw-mono dspw-readonly", children: item.branch || "\u2014" })
                         ] }),
-                        /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("div", { className: "dspw-plan-cell", children: [
-                          /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("span", { className: "dspw-cell-label", children: t("previewSource") }),
-                          sourceMode === "perRepo" ? /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
+                        /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("div", { className: "dspw-plan-cell", children: [
+                          /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("span", { className: "dspw-cell-label", children: t("previewSource") }),
+                          sourceMode === "perRepo" ? /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
                             BranchCombobox,
                             {
                               id: sourceFieldId,
@@ -2429,38 +2866,38 @@ function PwWorkspacesPage({ ctx, t, initialData = null }) {
                               placeholder: item.repo.defaultBase || t("sourcePlaceholder"),
                               t
                             }
-                          ) : /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("span", { className: "dspw-mono dspw-readonly", children: item.source })
+                          ) : /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("span", { className: "dspw-mono dspw-readonly", children: item.source })
                         ] }),
-                        /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("p", { className: "dspw-plan-status", id: statusId, children: previewMessage(item) })
+                        /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("p", { className: "dspw-plan-status", id: statusId, children: previewMessage(item) })
                       ] }, item.repo.name);
                     })
                   ] }),
-                  sourceMode === "perRepo" && branchMode === "unified" && previews.length > 0 ? /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("p", { className: "dspw-hint", children: t("sourceHint") }) : null
+                  sourceMode === "perRepo" && branchMode === "unified" && previews.length > 0 ? /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("p", { className: "dspw-hint", children: t("sourceHint") }) : null
                 ] })
               ] }),
-              submitError !== null ? /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("div", { className: "dspw-alert", "data-tone": "error", role: "alert", children: submitError }) : null,
-              job !== null ? /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("div", { className: "dspw-job", "data-state": job.state, role: "status", "aria-live": "polite", children: jobRunning ? /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)(import_jsx_runtime2.Fragment, { children: [
-                /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("p", { className: "dspw-job-title", children: t("jobProgress", { name: job.plan?.name ?? "" }) }),
-                /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
+              submitError !== null ? /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("div", { className: "dspw-alert", "data-tone": "error", role: "alert", children: submitError }) : null,
+              job !== null ? /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("div", { className: "dspw-job", "data-state": job.state, role: "status", "aria-live": "polite", children: jobRunning ? /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)(import_jsx_runtime3.Fragment, { children: [
+                /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("p", { className: "dspw-job-title", children: t("jobProgress", { name: job.plan?.name ?? "" }) }),
+                /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
                   "div",
                   {
                     className: "dspw-progressbar",
                     role: "progressbar",
                     "aria-valuetext": t(PHASE_KEYS[job.phase] ?? "phaseCheck"),
-                    children: /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("div", { className: "dspw-progressbar-fill" })
+                    children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("div", { className: "dspw-progressbar-fill" })
                   }
                 ),
-                /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("p", { className: "dspw-job-phase", children: t(PHASE_KEYS[job.phase] ?? "phaseCheck") }),
-                pollError !== null ? /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("p", { className: "dspw-poll-error", role: "status", children: pollError }) : null
-              ] }) : /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)(import_jsx_runtime2.Fragment, { children: [
-                /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("p", { className: "dspw-job-title dspw-job-error", children: job.error ?? t("errorTitle") }),
-                job.logs ? /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("details", { className: "dspw-logs", children: [
-                  /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("summary", { children: t("logs") }),
-                  /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("pre", { className: "dspw-pre", children: job.logs })
+                /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("p", { className: "dspw-job-phase", children: t(PHASE_KEYS[job.phase] ?? "phaseCheck") }),
+                pollError !== null ? /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("p", { className: "dspw-poll-error", role: "status", children: pollError }) : null
+              ] }) : /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)(import_jsx_runtime3.Fragment, { children: [
+                /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("p", { className: "dspw-job-title dspw-job-error", children: job.error ?? t("errorTitle") }),
+                job.logs ? /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("details", { className: "dspw-logs", children: [
+                  /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("summary", { children: t("logs") }),
+                  /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("pre", { className: "dspw-pre", children: job.logs })
                 ] }) : null
               ] }) }) : null,
-              /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("div", { className: "dspw-submit", children: [
-                /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
+              /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("div", { className: "dspw-submit", children: [
+                /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
                   "button",
                   {
                     type: "button",
@@ -2470,33 +2907,33 @@ function PwWorkspacesPage({ ctx, t, initialData = null }) {
                     children: busy || jobRunning ? t("creating") : t("createButton", { n: selectedRepos.length })
                   }
                 ),
-                /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("p", { className: "dspw-hint dspw-submit-hint", role: "status", "aria-live": "polite", children: submitHint })
+                /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("p", { className: "dspw-hint dspw-submit-hint", role: "status", "aria-live": "polite", children: submitHint })
               ] })
             ] })
           ] }),
-          /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("section", { className: "dspw-card", "aria-labelledby": `dspw-list-title-${uid}`, children: [
-            /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("header", { className: "dspw-card-head", children: [
-              /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("h2", { id: `dspw-list-title-${uid}`, className: "dspw-card-title", children: t("listTitle") }),
-              /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("span", { className: "dspw-count", children: t("groupCount", { n: data.groups.length }) })
+          /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("section", { className: "dspw-card", "aria-labelledby": `dspw-list-title-${uid}`, children: [
+            /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("header", { className: "dspw-card-head", children: [
+              /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("h2", { id: `dspw-list-title-${uid}`, className: "dspw-card-title", children: t("listTitle") }),
+              /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("span", { className: "dspw-count", children: t("groupCount", { n: data.groups.length }) })
             ] }),
-            /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("div", { className: "dspw-card-body", children: [
-              actionError !== null ? /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("div", { className: "dspw-alert", "data-tone": "error", role: "alert", children: actionError }) : null,
-              data.groups.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("p", { className: "dspw-empty", children: t("listEmpty") }) : /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("div", { className: "dspw-groups", children: data.groups.map((group) => /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("article", { className: "dspw-group", children: [
-                /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("div", { className: "dspw-group-head", children: [
-                  /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("h3", { className: "dspw-group-title", children: group.name }),
-                  group.workspace !== null ? /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("span", { className: "dspw-tag", "data-tone": "ok", children: t("badgeRegistered") }) : /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("span", { className: "dspw-tag", children: t("badgeUnregistered") }),
-                  /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("span", { className: "dspw-spacer" }),
-                  /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("span", { className: "dspw-group-count", children: t("worktreeCount", { n: group.items.length }) })
+            /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("div", { className: "dspw-card-body", children: [
+              actionError !== null ? /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("div", { className: "dspw-alert", "data-tone": "error", role: "alert", children: actionError }) : null,
+              data.groups.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("p", { className: "dspw-empty", children: t("listEmpty") }) : /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("div", { className: "dspw-groups", children: data.groups.map((group) => /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("article", { className: "dspw-group", children: [
+                /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("div", { className: "dspw-group-head", children: [
+                  /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("h3", { className: "dspw-group-title", children: group.name }),
+                  group.workspace !== null ? /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("span", { className: "dspw-tag", "data-tone": "ok", children: t("badgeRegistered") }) : /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("span", { className: "dspw-tag", children: t("badgeUnregistered") }),
+                  /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("span", { className: "dspw-spacer" }),
+                  /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("span", { className: "dspw-group-count", children: t("worktreeCount", { n: group.items.length }) })
                 ] }),
-                /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("p", { className: "dspw-group-path dspw-mono", children: group.path }),
-                /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("ul", { className: "dspw-group-items", children: group.items.map((item) => /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("li", { className: "dspw-group-item", children: [
-                  /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("span", { className: "dspw-group-repo dspw-mono", children: item.repo }),
-                  /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("span", { className: "dspw-group-branch dspw-mono", children: item.branch }),
-                  item.incomplete ? /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("span", { className: "dspw-tag", "data-tone": "warn", children: t("incomplete") }) : null
+                /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("p", { className: "dspw-group-path dspw-mono", children: group.path }),
+                /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("ul", { className: "dspw-group-items", children: group.items.map((item) => /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("li", { className: "dspw-group-item", children: [
+                  /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("span", { className: "dspw-group-repo dspw-mono", children: item.repo }),
+                  /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("span", { className: "dspw-group-branch dspw-mono", children: item.branch }),
+                  item.incomplete ? /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("span", { className: "dspw-tag", "data-tone": "warn", children: t("incomplete") }) : null
                 ] }, `${item.repo}-${item.path}`)) }),
-                /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("div", { className: "dspw-group-actions", children: [
-                  group.items.some((item) => item.incomplete) ? /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("p", { className: "dspw-hint dspw-warn-hint", children: t("incompleteHint") }) : group.workspace !== null ? /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)(import_jsx_runtime2.Fragment, { children: [
-                    /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
+                /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("div", { className: "dspw-group-actions", children: [
+                  group.items.some((item) => item.incomplete) ? /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("p", { className: "dspw-hint dspw-warn-hint", children: t("incompleteHint") }) : group.workspace !== null ? /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)(import_jsx_runtime3.Fragment, { children: [
+                    /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
                       "button",
                       {
                         type: "button",
@@ -2505,8 +2942,8 @@ function PwWorkspacesPage({ ctx, t, initialData = null }) {
                         children: t("openWorkspace")
                       }
                     ),
-                    group.workspace.sessionCount > 0 ? /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("span", { className: "dspw-group-sessions", children: t("sessionCount", { n: group.workspace.sessionCount }) }) : null
-                  ] }) : /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
+                    group.workspace.sessionCount > 0 ? /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("span", { className: "dspw-group-sessions", children: t("sessionCount", { n: group.workspace.sessionCount }) }) : null
+                  ] }) : /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
                     "button",
                     {
                       type: "button",
@@ -2516,7 +2953,18 @@ function PwWorkspacesPage({ ctx, t, initialData = null }) {
                       children: pendingAction === `register:${group.name}` ? t("registering") : t("register")
                     }
                   ),
-                  /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
+                  /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
+                    "button",
+                    {
+                      type: "button",
+                      className: "dspw-btn",
+                      "data-changes-group": group.name,
+                      disabled: pendingAction !== "" || busy || jobRunning,
+                      onClick: () => setChangesGroup(group.name),
+                      children: t("changesTitle")
+                    }
+                  ),
+                  /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
                     "button",
                     {
                       type: "button",
@@ -2529,15 +2977,15 @@ function PwWorkspacesPage({ ctx, t, initialData = null }) {
                   )
                 ] })
               ] }, group.name)) }),
-              /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("details", { className: "dspw-details", children: [
-                /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("summary", { className: "dspw-details-summary", children: t("allWorkspaces", { n: data.workspaces.length }) }),
-                data.workspaces.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("p", { className: "dspw-empty", children: t("allWorkspacesEmpty") }) : /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("ul", { className: "dspw-all", children: data.workspaces.map((workspace) => /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("li", { className: "dspw-all-item", children: [
-                  /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("div", { className: "dspw-all-copy", children: [
-                    /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("span", { className: "dspw-all-title", children: workspace.title }),
-                    /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("span", { className: "dspw-all-path dspw-mono", children: workspace.path }),
-                    /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("span", { className: "dspw-all-meta", children: t("sessionCount", { n: workspace.sessionCount }) })
+              /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("details", { className: "dspw-details", children: [
+                /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("summary", { className: "dspw-details-summary", children: t("allWorkspaces", { n: data.workspaces.length }) }),
+                data.workspaces.length === 0 ? /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("p", { className: "dspw-empty", children: t("allWorkspacesEmpty") }) : /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("ul", { className: "dspw-all", children: data.workspaces.map((workspace) => /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("li", { className: "dspw-all-item", children: [
+                  /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("div", { className: "dspw-all-copy", children: [
+                    /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("span", { className: "dspw-all-title", children: workspace.title }),
+                    /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("span", { className: "dspw-all-path dspw-mono", children: workspace.path }),
+                    /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("span", { className: "dspw-all-meta", children: t("sessionCount", { n: workspace.sessionCount }) })
                   ] }),
-                  /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
+                  /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
                     "button",
                     {
                       type: "button",
@@ -2556,14 +3004,23 @@ function PwWorkspacesPage({ ctx, t, initialData = null }) {
         ] })
       ] }) : null
     ] }),
-    deleteDialog !== null ? /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
+    changesGroup !== null ? /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
+      WorkspaceChangesDialog,
+      {
+        root,
+        groupName: changesGroup,
+        onClose: () => setChangesGroup(null),
+        t
+      }
+    ) : null,
+    deleteDialog !== null ? /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
       "div",
       {
         className: "dspw-modal-backdrop",
         onMouseDown: (event) => {
           if (event.target === event.currentTarget) closeDeleteDialog();
         },
-        children: /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)(
+        children: /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)(
           "div",
           {
             className: "dspw-modal",
@@ -2572,10 +3029,10 @@ function PwWorkspacesPage({ ctx, t, initialData = null }) {
             "aria-labelledby": `dspw-delete-title-${uid}`,
             "aria-describedby": `dspw-delete-desc-${uid}`,
             children: [
-              /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("h2", { className: "dspw-modal-title", id: `dspw-delete-title-${uid}`, children: t("deleteWorkspace") }),
-              /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("p", { className: "dspw-modal-desc", id: `dspw-delete-desc-${uid}`, children: deleteDialogDesc }),
-              deleteDialog.groupName !== null ? /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("label", { className: "dspw-modal-check", children: [
-                /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
+              /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("h2", { className: "dspw-modal-title", id: `dspw-delete-title-${uid}`, children: t("deleteWorkspace") }),
+              /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("p", { className: "dspw-modal-desc", id: `dspw-delete-desc-${uid}`, children: deleteDialogDesc }),
+              deleteDialog.groupName !== null ? /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("label", { className: "dspw-modal-check", children: [
+                /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
                   "input",
                   {
                     type: "checkbox",
@@ -2586,11 +3043,11 @@ function PwWorkspacesPage({ ctx, t, initialData = null }) {
                     )
                   }
                 ),
-                /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("span", { children: t("deleteForceLabel") })
+                /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("span", { children: t("deleteForceLabel") })
               ] }) : null,
-              deleteDialog.error !== null ? /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("div", { className: "dspw-alert", role: "alert", children: /* @__PURE__ */ (0, import_jsx_runtime2.jsx)("span", { className: "dspw-alert-text", children: deleteDialog.error }) }) : null,
-              /* @__PURE__ */ (0, import_jsx_runtime2.jsxs)("div", { className: "dspw-modal-actions", children: [
-                /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
+              deleteDialog.error !== null ? /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("div", { className: "dspw-alert", role: "alert", children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("span", { className: "dspw-alert-text", children: deleteDialog.error }) }) : null,
+              /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("div", { className: "dspw-modal-actions", children: [
+                /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
                   "button",
                   {
                     ref: deleteCancelRef,
@@ -2601,7 +3058,7 @@ function PwWorkspacesPage({ ctx, t, initialData = null }) {
                     children: t("cancel")
                   }
                 ),
-                /* @__PURE__ */ (0, import_jsx_runtime2.jsx)(
+                /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
                   "button",
                   {
                     type: "button",
@@ -2621,7 +3078,7 @@ function PwWorkspacesPage({ ctx, t, initialData = null }) {
 }
 
 // src/client/index.jsx
-var import_jsx_runtime3 = require("react/jsx-runtime");
+var import_jsx_runtime4 = require("react/jsx-runtime");
 var NS = "dshPwWorkspace";
 var PANEL_ID = "pw-workspaces";
 var zh = {
@@ -2737,7 +3194,23 @@ var zh = {
   cancel: "\u53D6\u6D88",
   deleting: "\u6B63\u5728\u5220\u9664\u2026",
   deletedPwNotice: "\u5DF2\u5220\u9664 pw \u5DE5\u4F5C\u533A\u201C{name}\u201D\u53CA worktree \u76EE\u5F55",
-  deletedWorkspaceNotice: "\u5DF2\u79FB\u9664 DSH \u5DE5\u4F5C\u533A\u201C{name}\u201D"
+  deletedWorkspaceNotice: "\u5DF2\u79FB\u9664 DSH \u5DE5\u4F5C\u533A\u201C{name}\u201D",
+  changesTitle: "\u53D8\u66F4\u6587\u4EF6",
+  changesBack: "\u8FD4\u56DE\u53D8\u66F4\u5217\u8868",
+  changesHint: "\u6309\u4ED3\u5E93\u5C55\u793A worktree \u76F8\u5BF9 HEAD \u7684\u672A\u63D0\u4EA4\u53D8\u66F4\uFF08\u542B\u6682\u5B58\u3001\u672A\u6682\u5B58\u548C\u672A\u8DDF\u8E2A\u6587\u4EF6\uFF09\u3002",
+  changesLoading: "\u6B63\u5728\u8BFB\u53D6\u53D8\u66F4\u6587\u4EF6\u2026",
+  changesLoadingDiff: "\u6B63\u5728\u52A0\u8F7D\u6587\u4EF6\u5DEE\u5F02\u2026",
+  changesCount: "\u5171 {n} \u4E2A\u6587\u4EF6",
+  changesNoRepos: "\u8BE5\u7EC4\u4E0B\u6CA1\u6709\u53EF\u8BFB\u53D6\u7684\u4ED3\u5E93\u3002",
+  changesRepoEmpty: "\u8BE5\u4ED3\u5E93\u6CA1\u6709\u672A\u63D0\u4EA4\u7684\u53D8\u66F4\u3002",
+  changesFileBinary: "\u4E8C\u8FDB\u5236",
+  changesOpenFile: "\u67E5\u770B {repo} \u7684\u53D8\u66F4\uFF1A{path}",
+  changesRenamedFrom: "\u539F\u8DEF\u5F84\uFF1A{path}",
+  changesDiffBinary: "\u4E8C\u8FDB\u5236\u6587\u4EF6\uFF0C\u65E0\u6CD5\u663E\u793A\u6587\u672C\u5DEE\u5F02\u3002",
+  changesDiffOversized: "\u6587\u4EF6\u8FC7\u5927\uFF0C\u65E0\u6CD5\u663E\u793A\u5DEE\u5F02\uFF08\u8D85\u8FC7 2 MB\uFF09\u3002",
+  changesNoDiff: "\u6CA1\u6709\u53EF\u663E\u793A\u7684\u5DEE\u5F02\u3002",
+  changesDiffCoarse: "\u5DEE\u5F02\u8F83\u5927\uFF0C\u5DF2\u9000\u5316\u4E3A\u6574\u6587\u4EF6\u5BF9\u6BD4\u3002",
+  changesDiffRegion: "\u6587\u4EF6\u5DEE\u5F02\uFF1A{path}"
 };
 var en = {
   panel: "PW workspaces",
@@ -2852,11 +3325,27 @@ var en = {
   cancel: "Cancel",
   deleting: "Deleting\u2026",
   deletedPwNotice: "Deleted pw workspace \u201C{name}\u201D and its worktree directories",
-  deletedWorkspaceNotice: "Removed DSH workspace \u201C{name}\u201D"
+  deletedWorkspaceNotice: "Removed DSH workspace \u201C{name}\u201D",
+  changesTitle: "Changed files",
+  changesBack: "Back to changed files",
+  changesHint: "Grouped by repository, showing uncommitted worktree changes against HEAD (staged, unstaged, and untracked files).",
+  changesLoading: "Loading changed files\u2026",
+  changesLoadingDiff: "Loading file diff\u2026",
+  changesCount: "{n} files",
+  changesNoRepos: "No repositories found in this group.",
+  changesRepoEmpty: "No uncommitted changes in this repository.",
+  changesFileBinary: "binary",
+  changesOpenFile: "View changes in {repo}: {path}",
+  changesRenamedFrom: "Previous path: {path}",
+  changesDiffBinary: "Binary file \u2014 text diff is unavailable.",
+  changesDiffOversized: "File is too large to diff (over 2 MB).",
+  changesNoDiff: "No differences to show.",
+  changesDiffCoarse: "The diff was too large and degraded to a whole-file comparison.",
+  changesDiffRegion: "File diff: {path}"
 };
 function PwGlyph(props) {
   const size = props?.size ?? 18;
-  return /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)(
+  return /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)(
     "svg",
     {
       width: size,
@@ -2870,13 +3359,13 @@ function PwGlyph(props) {
       "aria-hidden": "true",
       className: props?.className,
       children: [
-        /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("path", { d: "M8 8v20" }),
-        /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("path", { d: "M8 8h9" }),
-        /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("path", { d: "M8 18h9" }),
-        /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("path", { d: "M8 28h9" }),
-        /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("rect", { x: "17", y: "4.5", width: "13.5", height: "7", rx: "2.2" }),
-        /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("rect", { x: "17", y: "14.5", width: "13.5", height: "7", rx: "2.2" }),
-        /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("rect", { x: "17", y: "24.5", width: "13.5", height: "7", rx: "2.2" })
+        /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("path", { d: "M8 8v20" }),
+        /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("path", { d: "M8 8h9" }),
+        /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("path", { d: "M8 18h9" }),
+        /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("path", { d: "M8 28h9" }),
+        /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("rect", { x: "17", y: "4.5", width: "13.5", height: "7", rx: "2.2" }),
+        /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("rect", { x: "17", y: "14.5", width: "13.5", height: "7", rx: "2.2" }),
+        /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("rect", { x: "17", y: "24.5", width: "13.5", height: "7", rx: "2.2" })
       ]
     }
   );
@@ -2887,7 +3376,7 @@ function apply(ctx) {
   const t = ctx.locale.bind(NS);
   const makePage = () => {
     function PwPage() {
-      return /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(PwWorkspacesPage, { ctx, t });
+      return /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(PwWorkspacesPage, { ctx, t });
     }
     return PwPage;
   };
