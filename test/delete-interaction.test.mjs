@@ -284,3 +284,11 @@ test("delete buttons open a confirmed dialog and call the delete API with the ch
   await waitFor(() => container.querySelectorAll(".dspw-group").length === 0);
   assert.match(container.textContent, /deletedPwNotice/u);
 });
+
+test("the danger solid hover rule restores its error background and text color", () => {
+  const css = fs.readFileSync(path.join(here, "..", "src", "client", "styles.css"), "utf8");
+  const rule = css.match(/\.dspw-btn-danger-solid:hover:not\(:disabled\)\s*\{([^}]+)\}/u);
+  assert.ok(rule, "the danger solid hover rule exists");
+  assert.match(rule[1], /background:\s*var\(--dsw-alias-state-error-primary/u);
+  assert.match(rule[1], /color:\s*#fff/u);
+});

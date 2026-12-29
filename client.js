@@ -210,6 +210,9 @@ var styles_default = `/* dsh-pw-workspace \u2014 colors come from the host's --d
 }
 
 .dspw-btn-danger-solid:hover:not(:disabled) {
+  border-color: var(--dsw-alias-state-error-primary, #d05858);
+  background: var(--dsw-alias-state-error-primary, #d05858);
+  color: #fff;
   filter: brightness(1.08);
 }
 
